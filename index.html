@@ -304,7 +304,7 @@ function homeBody() {
     <div class="row" onclick="go({v:'rem'})"><i class="ti ti-bell ic dan"></i><span class="nm">Recordatorios</span><span class="n">${upN} próximo${upN === 1 ? '' : 's'}</span></div>
     <div class="row" onclick="go({v:'links'})"><i class="ti ti-link ic" style="color:#378add"></i><span class="nm">Enlaces</span><span class="n">${S.links.length}</span></div>
     <div class="row" onclick="openStats()"><i class="ti ti-chart-bar ic" style="color:#1d9e75"></i><span class="nm">Estadísticas</span><span class="n">por TAG</span></div>
-    <div class="row" onclick="openDiario()"><i class="ti ti-barbell ic" style="color:var(--ok)"></i><span class="nm">Libreta diaria</span><span class="n">${(([c, t]) => t ? `${c} de ${t} hoy` : 'nuevo')(dayScore(today()))}</span></div>
+    <div class="row" onclick="openDiario()"><i class="ti ti-barbell ic" style="color:var(--ok)"></i><span class="nm">Ejercicios</span><span class="n">${(([c, t]) => t ? `${c} de ${t} hoy` : 'nuevo')(dayScore(today()))}</span></div>
     <div class="row" onclick="go({v:'all'})"><i class="ti ti-notes ic"></i><span class="nm">Todas las notas</span><span class="n">${S.notes.length}</span></div>
     <div class="sec">Categorías</div>${tree(null, 0)}
     <div class="row acc" onclick="newCat(null)"><i class="ti ti-folder-plus ic"></i><span class="nm">Nueva categoría</span></div>`;
@@ -342,7 +342,7 @@ const fnum = x => Number(x || 0).toLocaleString('es-CL');
 function dayTitle(k) { const t = today(); return k === t ? 'Hoy' : k === addDays(t, -1) ? 'Ayer' : kDate(k).toLocaleDateString('es-CL', { weekday: 'long' }).replace(/^./, c => c.toUpperCase()); }
 function diarioRow() {
   const [c, t] = dayScore(today());
-  return `<div class="sec">Seguimiento</div><div class="row" onclick="openDiario()"><i class="ti ti-barbell ic" style="color:var(--ok)"></i><span class="nm">Libreta diaria</span><span class="n">${t ? `${c} de ${t} hoy` : 'configurar'}</span></div>`;
+  return `<div class="sec">Seguimiento</div><div class="row" onclick="openDiario()"><i class="ti ti-barbell ic" style="color:var(--ok)"></i><span class="nm">Ejercicios</span><span class="n">${t ? `${c} de ${t} hoy` : 'configurar'}</span></div>`;
 }
 function openDiario() { S.day = today(); go({ v: 'diario' }); }
 function vDiario() {
@@ -356,7 +356,7 @@ function vDiario() {
       <div class="hn"><b>${esc(h.name)}</b><span>Meta ${fnum(e.g)} ${esc(h.unit || '')}${e.v ? ` · ${p}%` : ''}</span></div>
       <input class="hv" type="number" inputmode="numeric" min="0" placeholder="0" value="${e.v || ''}" aria-label="Cantidad de ${esc(h.name)}" onchange="habVal('${h.id}',this.value)"></div>
       <div class="hp"><i style="width:${p}%"></i></div></div>`; };
-  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Libreta diaria</h1>
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Ejercicios</h1>
     <button class="ib" onclick="go({v:'habits'})" aria-label="Editar ejercicios"><i class="ti ti-adjustments"></i></button></div>
     <div class="dh"><button class="ib" onclick="S.day=addDays(S.day,-1);render()" aria-label="Día anterior"><i class="ti ti-chevron-left"></i></button>
       <div class="dt"><b>${dayTitle(k)}</b><span>${kDate(k).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
@@ -939,7 +939,7 @@ function confirmar(title, text, ok) {
 }
 
 // ── inicio ──
-const VERSION = '1.4';
+const VERSION = '1.5';
 function applyData(d) { S.cats = d.cats || []; S.notes = d.notes || []; S.links = d.links || []; S.habits = d.habits || []; S.log = d.log || {}; }
 function openFromUrl() {
   try {

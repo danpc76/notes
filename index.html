@@ -117,6 +117,28 @@ a.row{color:inherit;text-decoration:none}
 .sh p{margin:0 4px 12px;line-height:1.5;color:var(--tx2)}
 .inp{width:100%;height:54px;border:1px solid var(--bd2);border-radius:12px;background:var(--bg);padding:0 12px;font-size:1.05rem;outline:0}
 .inp:focus{border-color:var(--ac)}
+.dh{display:flex;align-items:center;gap:4px;margin:0 0 6px}
+.dh .dt{flex:1;text-align:center;line-height:1.25}
+.dh .dt b{display:block;font-size:1.2rem}
+.dh .dt span{font-size:.85rem;color:var(--tx3)}
+.hb{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.hb.ok{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.hb .hr{display:flex;align-items:center;gap:10px}
+.hk{width:54px;height:54px;border-radius:14px;border:2px solid var(--bd2);background:none;font-size:2rem;color:var(--card);display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;padding:0}
+.hb.ok .hk{background:var(--ok);border-color:var(--ok)}
+.hb .hn{flex:1;min-width:0}
+.hb .hn b{display:block;font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .hn span{font-size:.85rem;color:var(--tx3)}
+.hv{width:108px;height:50px;border:1px solid var(--bd2);border-radius:12px;background:var(--bg);text-align:right;padding:0 10px;font-size:1.2rem;outline:0}
+.hv:focus{border-color:var(--ac)}
+.hp{height:8px;border-radius:4px;background:var(--bd);margin-top:8px;overflow:hidden}
+.hp i{display:block;height:100%;background:var(--ok)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:2px 0 10px}
+.wk div{text-align:center;font-size:.8rem;color:var(--tx3);padding:4px 0;border-radius:10px;cursor:pointer}
+.wk div.cur{background:var(--acbg);color:var(--ac)}
+.wk i{display:block;font-size:1.55rem}
+.wk .f{color:var(--ok)}
+.btn.ok{background:var(--ok);color:var(--card);border-color:var(--ok)}
 .lbl{display:block;font-size:.85rem;color:var(--tx3);margin:14px 4px 6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .acts{display:flex;gap:8px;margin-top:16px;align-items:center}
@@ -138,13 +160,15 @@ a.row{color:inherit;text-decoration:none}
 <div id="toast"></div>
 <script>
 const $ = s => document.querySelector(s);
-const S = { sel: null, cats: [], notes: [], links: [], lnkEdit: false, statsCat: null, statsDays: 90, url: '', view: { v: 'home' }, stack: [], q: '', open: {}, photo: {}, edit: null, lastCat: null, uploading: 0 };
+const S = { sel: null, cats: [], notes: [], links: [], habits: [], log: {}, day: null, lnkEdit: false, statsCat: null, statsDays: 90, url: '', view: { v: 'home' }, stack: [], q: '', open: {}, photo: {}, edit: null, lastCat: null, uploading: 0 };
 try { S.open = JSON.parse(localStorage.getItem('bn_open') || '{}'); S.lastCat = localStorage.getItem('bn_last') || null; } catch (e) {}
 function remember() { try { localStorage.setItem('bn_open', JSON.stringify(S.open)); if (S.lastCat) localStorage.setItem('bn_last', S.lastCat); } catch (e) {} }
 
 // ── servidor ──
 const CFG = { url: '', key: '' };
 try { CFG.url = localStorage.getItem('nt_url') || ''; CFG.key = localStorage.getItem('nt_key') || ''; } catch (e) {}
+// Notas + libreta diaria en paralelo; si la API aún no tiene la libreta, la app sigue funcionando igual.
+function loadAll() { return Promise.all([api('getData'), api('getLibreta').catch(() => null)]).then(([d, l]) => Object.assign({}, d, l || {})); }
 async function api(fn, ...args) {
   if (window.__mockApi) return window.__mockApi(fn, args);
   if (!CFG.url || !CFG.key) throw new Error('Falta configurar la conexión');
@@ -160,7 +184,7 @@ async function api(fn, ...args) {
 let cacheT = null;
 function cacheLater() {
   clearTimeout(cacheT);
-  cacheT = setTimeout(() => { try { localStorage.setItem('nt_cache', JSON.stringify({ cats: S.cats, notes: S.notes, links: S.links, at: Date.now() })); } catch (e) {} }, 800);
+  cacheT = setTimeout(() => { try { localStorage.setItem('nt_cache', JSON.stringify({ cats: S.cats, notes: S.notes, links: S.links, habits: S.habits, log: S.log, at: Date.now() })); } catch (e) {} }, 800);
 }
 function errMsg(e) { return (e && e.message ? e.message : String(e)).replace(/^(Exception|Error):\s{0,9}/, ''); }
 
@@ -236,7 +260,7 @@ function render() {
   const v = S.view.v;
   if (v !== 'setup' && S.cats.length) cacheLater();
   $('#app').classList.toggle('nv', v === 'note');
-  $('#app').innerHTML = v === 'cat' ? vCat() : v === 'note' ? vNote() : v === 'rem' ? vRem() : v === 'all' ? vAll() : v === 'links' ? vLinks() : v === 'stats' ? vStats() : v === 'setup' ? vSetup() : vHome();
+  $('#app').innerHTML = v === 'cat' ? vCat() : v === 'note' ? vNote() : v === 'rem' ? vRem() : v === 'all' ? vAll() : v === 'links' ? vLinks() : v === 'stats' ? vStats() : v === 'diario' ? vDiario() : v === 'habits' ? vHabits() : v === 'setup' ? vSetup() : vHome();
   if (v === 'note') { grow($('#tx')); document.querySelectorAll('#items .icom, #items .itx').forEach(grow); status(); }
   if (S.sel && v !== 'note') { $('#app').insertAdjacentHTML('beforeend', selBar()); document.querySelectorAll('#app .fab').forEach(f => f.remove()); }
 }
@@ -295,7 +319,93 @@ function tree(pid, l) {
 function toggle(id) { S.open[id] = !S.open[id]; remember(); $('#hb').innerHTML = homeBody(); }
 function reload() {
   flush();
-  api('getData').then(d => { applyData(d); render(); toast('Actualizado'); }).catch(e => toast('No se pudo actualizar: ' + errMsg(e)));
+  loadAll().then(d => { applyData(d); render(); toast('Actualizado'); }).catch(e => toast('No se pudo actualizar: ' + errMsg(e)));
+}
+
+// ── libreta diaria ──
+const dkey = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+const today = () => dkey(new Date());
+const kDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const x = kDate(k); x.setDate(x.getDate() + n); return dkey(x); };
+const habSort = (a, b) => (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name, 'es');
+function dayHabits(k) { const L = S.log[k] || {}; return S.habits.filter(h => h.active !== false || L[h.id]).sort(habSort); }
+function entry(k, h) { const e = (S.log[k] || {})[h.id] || {}; return { v: Number(e.v) || 0, m: e.m, g: Number(e.g) || Number(h.goal) || 0 }; }
+function isDone(e) { return typeof e.m === 'boolean' ? e.m : e.g > 0 && e.v >= e.g; }
+function dayScore(k) { const hs = dayHabits(k); return [hs.filter(h => isDone(entry(k, h))).length, hs.length]; }
+function streak() {
+  let k = today(), n = 0; const [c, t] = dayScore(k); if (!(t && c === t)) k = addDays(k, -1);
+  for (let i = 0; i < 1000; i++) { const [a, b] = dayScore(k); if (!b || a < b) break; n++; k = addDays(k, -1); }
+  return n;
+}
+const fnum = x => Number(x || 0).toLocaleString('es-CL');
+function dayTitle(k) { const t = today(); return k === t ? 'Hoy' : k === addDays(t, -1) ? 'Ayer' : kDate(k).toLocaleDateString('es-CL', { weekday: 'long' }).replace(/^./, c => c.toUpperCase()); }
+function diarioRow() {
+  const [c, t] = dayScore(today());
+  return `<div class="sec">Seguimiento</div><div class="row" onclick="openDiario()"><i class="ti ti-calendar-check ic" style="color:var(--ok)"></i><span class="nm">Libreta diaria</span><span class="n">${t ? `${c} de ${t} hoy` : 'configurar'}</span></div>`;
+}
+function openDiario() { S.day = today(); go({ v: 'diario' }); }
+function vDiario() {
+  const k = S.day || (S.day = today()), hs = dayHabits(k), [c, t] = dayScore(k), isT = k === today();
+  let wk = 0, wt = 0; for (let i = 0; i < 7; i++) { const [a, b] = dayScore(addDays(k, -i)); wk += a; wt += b; }
+  const strip = [...Array(7)].map((_, i) => { const d = addDays(k, i - 6), [a, b] = dayScore(d), ic = !b ? 'circle-dashed' : a === b ? 'circle-check' : a ? 'circle-half-2' : 'circle';
+    return `<div class="${d === k ? 'cur' : ''}" onclick="S.day='${d}';render()"><i class="ti ti-${ic}${b && a === b ? ' f' : ''}"></i>${kDate(d).toLocaleDateString('es-CL', { weekday: 'narrow' })} ${kDate(d).getDate()}</div>`; }).join('');
+  const card = h => { const e = entry(k, h), ok = isDone(e), p = ok ? 100 : e.g ? Math.min(100, Math.round(e.v / e.g * 100)) : 0;
+    return `<div class="hb${ok ? ' ok' : ''}"><div class="hr">
+      <button class="hk" onclick="habTick('${h.id}')" role="checkbox" aria-checked="${ok}" aria-label="Cumplido: ${esc(h.name)}">${ok ? '<i class="ti ti-check"></i>' : ''}</button>
+      <div class="hn"><b>${esc(h.name)}</b><span>Meta ${fnum(e.g)} ${esc(h.unit || '')}${e.v ? ` · ${p}%` : ''}</span></div>
+      <input class="hv" type="number" inputmode="numeric" min="0" placeholder="0" value="${e.v || ''}" aria-label="Cantidad de ${esc(h.name)}" onchange="habVal('${h.id}',this.value)"></div>
+      <div class="hp"><i style="width:${p}%"></i></div></div>`; };
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Libreta diaria</h1>
+    <button class="ib" onclick="go({v:'habits'})" aria-label="Editar ejercicios"><i class="ti ti-adjustments"></i></button></div>
+    <div class="dh"><button class="ib" onclick="S.day=addDays(S.day,-1);render()" aria-label="Día anterior"><i class="ti ti-chevron-left"></i></button>
+      <div class="dt"><b>${dayTitle(k)}</b><span>${kDate(k).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
+      <button class="ib" onclick="S.day=addDays(S.day,1);render()" aria-label="Día siguiente" style="${isT ? 'visibility:hidden' : ''}"><i class="ti ti-chevron-right"></i></button></div>
+    ${hs.length ? `<div class="kp"><div><b>${c} de ${t}</b>cumplidos</div><div><b>${streak()}</b>días de racha</div><div><b>${wt ? Math.round(wk / wt * 100) : 0}%</b>últimos 7 días</div></div>
+    <div class="wk">${strip}</div>${hs.map(card).join('')}
+    ${!isT ? `<button class="btn wide" onclick="S.day=today();render()"><i class="ti ti-calendar"></i>Volver a hoy</button>` : ''}`
+    : `<div class="empty">Agrega tus ejercicios con su meta diaria<br>(por ejemplo, 10.000 pasos) y márcalos cada día.</div><button class="btn pri wide" onclick="habSheet(null)"><i class="ti ti-plus"></i>Agregar ejercicio</button>`}`;
+}
+async function habSet(hid, e) {
+  const k = S.day, h = S.habits.find(x => x.id === hid); (S.log[k] = S.log[k] || {})[hid] = e; render();
+  try { await api('setLog', k, hid, e); } catch (er) { toast('No se guardó: ' + errMsg(er), 3500); }
+}
+function habVal(hid, v) { const h = S.habits.find(x => x.id === hid), e = entry(S.day, h); habSet(hid, { v: Math.max(0, Math.round(Number(v) || 0)), g: e.g }); }
+function habTick(hid) { const h = S.habits.find(x => x.id === hid), e = entry(S.day, h); habSet(hid, { v: e.v, g: e.g, m: !isDone(e) }); }
+function vHabits() {
+  const hs = [...S.habits].sort(habSort);
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Ejercicios y metas</h1></div>
+    <div class="crumb">Toca uno para cambiar su meta. Los días pasados conservan la meta que tenían.</div>
+    ${hs.map(h => `<div class="row" onclick="habSheet('${h.id}')"><i class="ti ti-${h.active === false ? 'eye-off' : 'target-arrow'} ic"${h.active === false ? '' : ' style="color:var(--ok)"'}></i><span class="nm${h.active === false ? ' mut' : ''}">${esc(h.name)}</span><span class="n">${fnum(h.goal)} ${esc(h.unit || '')}</span></div>`).join('') || '<div class="empty">Todavía no hay ejercicios.</div>'}
+    <div class="row acc" onclick="habSheet(null)"><i class="ti ti-plus ic"></i><span class="nm">Agregar ejercicio</span></div>`;
+}
+function habSheet(id) {
+  const h = S.habits.find(x => x.id === id) || { name: '', goal: '', unit: '', active: true };
+  sheet(`<h3>${id ? 'Editar ejercicio' : 'Nuevo ejercicio'}</h3>
+    <label class="lbl" for="hn">Ejercicio</label><input id="hn" class="inp" maxlength="40" value="${esc(h.name)}" placeholder="Pasos">
+    <label class="lbl" for="hg">Meta diaria</label><input id="hg" class="inp" type="number" inputmode="numeric" min="1" value="${h.goal || ''}" placeholder="10000">
+    <label class="lbl" for="hu">Unidad</label><input id="hu" class="inp" maxlength="20" value="${esc(h.unit || '')}" placeholder="pasos">
+    ${id ? `<button class="btn wide" style="margin-top:14px" onclick="habActive('${id}')"><i class="ti ti-${h.active === false ? 'eye' : 'eye-off'}"></i>${h.active === false ? 'Volver a mostrar cada día' : 'Pausar (dejar de mostrarlo)'}</button>` : ''}
+    <div class="acts">${id ? `<button class="btn dan" onclick="habDel('${id}')"><i class="ti ti-trash"></i>Borrar</button>` : ''}<span style="flex:1"></span>
+      <button class="btn" onclick="closeSheet()">Cancelar</button><button class="btn pri" onclick="habOk(${id ? `'${id}'` : 'null'})">Guardar</button></div>`);
+  setTimeout(() => { const i = $(id ? '#hg' : '#hn'); if (i) i.focus(); }, 60);
+}
+async function habSave(x) {
+  try { const h = await api('saveHabit', x); const i = S.habits.findIndex(k => k.id === h.id); if (i >= 0) S.habits[i] = h; else S.habits.push(h); render(); return true; }
+  catch (e) { toast(errMsg(e), 3500); return false; }
+}
+async function habOk(id) {
+  const old = S.habits.find(k => k.id === id) || {};
+  const x = Object.assign({}, old, { id: id || uid(), name: $('#hn').value.trim(), goal: Math.round(Number($('#hg').value) || 0), unit: $('#hu').value.trim() });
+  if (!x.name) return toast('Escribe el nombre del ejercicio');
+  if (!(x.goal > 0)) return toast('Escribe una meta mayor que cero');
+  if (!id) { x.active = true; x.order = S.habits.length; }
+  closeSheet(); if (await habSave(x)) toast('Ejercicio guardado');
+}
+async function habActive(id) { const h = S.habits.find(k => k.id === id); closeSheet(); await habSave(Object.assign({}, h, { active: h.active === false })); }
+async function habDel(id) {
+  closeSheet();
+  if (!(await confirmar('¿Borrar este ejercicio?', 'Se borra también su historial. Si solo quieres dejar de verlo, usa Pausar.', 'Borrar'))) return;
+  try { await api('deleteHabit', id); S.habits = S.habits.filter(x => x.id !== id); Object.values(S.log).forEach(L => delete L[id]); render(); } catch (e) { toast(errMsg(e), 3500); }
 }
 
 // ── categoría ──
@@ -306,6 +416,7 @@ function vCat() {
   return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>${catColor(c.id) ? `<i class="ti ti-folder" style="color:${catColor(c.id)}"></i> ` : ''}${esc(c.name)}</h1>
     <button class="ib" onclick="catMenu('${c.id}')" aria-label="Opciones"><i class="ti ti-dots-vertical"></i></button></div>
     ${c.parent ? `<div class="crumb">${esc(path(c.parent))}</div>` : ''}
+    ${norm(c.name) === 'personal' ? diarioRow() : ''}
     ${subs.length ? '<div class="sec">Subcategorías</div>' + subs.map(s => `<div class="row" onclick="go({v:'cat',id:'${s.id}'})">${fic(s.id)}<span class="nm">${esc(s.name)}</span><span class="n">${countDeep(s.id)}</span></div>`).join('') : ''}
     <div class="sec">Notas</div>${ns.map(n => card(n)).join('') || '<div class="empty">Sin notas aquí todavía.<br>Toca + para crear una.</div>'}
     <button class="fab" onclick="newNote('${c.id}')" aria-label="Nueva nota"><i class="ti ti-plus"></i></button>`;
@@ -827,8 +938,8 @@ function confirmar(title, text, ok) {
 }
 
 // ── inicio ──
-const VERSION = '1.1';
-function applyData(d) { S.cats = d.cats || []; S.notes = d.notes || []; S.links = d.links || []; }
+const VERSION = '1.2';
+function applyData(d) { S.cats = d.cats || []; S.notes = d.notes || []; S.links = d.links || []; S.habits = d.habits || []; S.log = d.log || {}; }
 function openFromUrl() {
   try {
     const id = new URLSearchParams(location.search).get('nota');
@@ -841,7 +952,7 @@ function init() {
   try { cached = JSON.parse(localStorage.getItem('nt_cache') || 'null'); } catch (e) {}
   if (cached && cached.cats) { applyData(cached); render(); openFromUrl(); }
   else $('#app').innerHTML = '<div class="load"><i class="ti ti-loader-2 spin"></i> Cargando notas…</div>';
-  api('getData').then(d => {
+  loadAll().then(d => {
     applyData(d);
     if (S.view.v !== 'note') render();
     if (!cached) openFromUrl();
@@ -868,7 +979,7 @@ async function connect() {
   const prev = { url: CFG.url, key: CFG.key }, btn = $('#cbtn');
   CFG.url = url; CFG.key = key; btn.innerHTML = '<i class="ti ti-loader-2 spin"></i> Conectando…';
   try {
-    const d = await api('getData');
+    const d = await loadAll();
     try { localStorage.setItem('nt_url', url); localStorage.setItem('nt_key', key); } catch (e) {}
     applyData(d); S.stack = []; S.view = { v: 'home' }; render(); toast('Conectado a tus notas');
     api('setAppUrl', location.origin + location.pathname).catch(() => {});

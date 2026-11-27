@@ -304,6 +304,7 @@ function homeBody() {
     <div class="row" onclick="go({v:'rem'})"><i class="ti ti-bell ic dan"></i><span class="nm">Recordatorios</span><span class="n">${upN} próximo${upN === 1 ? '' : 's'}</span></div>
     <div class="row" onclick="go({v:'links'})"><i class="ti ti-link ic" style="color:#378add"></i><span class="nm">Enlaces</span><span class="n">${S.links.length}</span></div>
     <div class="row" onclick="openStats()"><i class="ti ti-chart-bar ic" style="color:#1d9e75"></i><span class="nm">Estadísticas</span><span class="n">por TAG</span></div>
+    <div class="row" onclick="openDiario()"><i class="ti ti-calendar-check ic" style="color:var(--ok)"></i><span class="nm">Libreta diaria</span><span class="n">${(([c, t]) => t ? `${c} de ${t} hoy` : 'nuevo')(dayScore(today()))}</span></div>
     <div class="row" onclick="go({v:'all'})"><i class="ti ti-notes ic"></i><span class="nm">Todas las notas</span><span class="n">${S.notes.length}</span></div>
     <div class="sec">Categorías</div>${tree(null, 0)}
     <div class="row acc" onclick="newCat(null)"><i class="ti ti-folder-plus ic"></i><span class="nm">Nueva categoría</span></div>`;
@@ -416,7 +417,7 @@ function vCat() {
   return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>${catColor(c.id) ? `<i class="ti ti-folder" style="color:${catColor(c.id)}"></i> ` : ''}${esc(c.name)}</h1>
     <button class="ib" onclick="catMenu('${c.id}')" aria-label="Opciones"><i class="ti ti-dots-vertical"></i></button></div>
     ${c.parent ? `<div class="crumb">${esc(path(c.parent))}</div>` : ''}
-    ${norm(c.name) === 'personal' ? diarioRow() : ''}
+    ${norm(c.name).startsWith('personal') ? diarioRow() : ''}
     ${subs.length ? '<div class="sec">Subcategorías</div>' + subs.map(s => `<div class="row" onclick="go({v:'cat',id:'${s.id}'})">${fic(s.id)}<span class="nm">${esc(s.name)}</span><span class="n">${countDeep(s.id)}</span></div>`).join('') : ''}
     <div class="sec">Notas</div>${ns.map(n => card(n)).join('') || '<div class="empty">Sin notas aquí todavía.<br>Toca + para crear una.</div>'}
     <button class="fab" onclick="newNote('${c.id}')" aria-label="Nueva nota"><i class="ti ti-plus"></i></button>`;
@@ -938,7 +939,7 @@ function confirmar(title, text, ok) {
 }
 
 // ── inicio ──
-const VERSION = '1.2';
+const VERSION = '1.3';
 function applyData(d) { S.cats = d.cats || []; S.notes = d.notes || []; S.links = d.links || []; S.habits = d.habits || []; S.log = d.log || {}; }
 function openFromUrl() {
   try {

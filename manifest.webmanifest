@@ -30,7 +30,7 @@
     }
   ],
   "share_target": {
-    "action": "./",
+    "action": "https://danpc76.github.io/notes/",
     "method": "GET",
     "enctype": "application/x-www-form-urlencoded",
     "params": {

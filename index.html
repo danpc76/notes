@@ -939,7 +939,7 @@ function confirmar(title, text, ok) {
 }
 
 // ── inicio ──
-const VERSION = '1.6';
+const VERSION = '1.7';
 function applyData(d) { S.cats = d.cats || []; S.notes = d.notes || []; S.links = d.links || []; S.habits = d.habits || []; S.log = d.log || {}; }
 function openFromUrl() {
   try {
@@ -967,6 +967,8 @@ function fromShare(title, text, url) {
   changed();
   toast('Nota creada con lo compartido · elige la categoría arriba', 3500);
 }
+// Diagnóstico de compartir: guarda la última dirección con datos con que se abrió la app
+try { if (location.search) localStorage.setItem('nt_launch', new Date().toLocaleString('es-CL') + ' · ' + location.href.replace(location.origin, '')); } catch (e) {}
 function init() {
   if (!window.__mockApi && (!CFG.url || !CFG.key)) {
     try { const q = new URLSearchParams(location.search); if (q.has('text') || q.has('url')) { localStorage.setItem('nt_share', JSON.stringify({ title: q.get('title'), text: q.get('text'), url: q.get('url') })); history.replaceState({ d: 0 }, '', location.pathname); } } catch (e) {}
@@ -1015,7 +1017,8 @@ async function connect() {
 }
 function settings() {
   const u = CFG.url ? CFG.url.replace(/^https:\/\/script\.google\.com\/macros\/s\//, '').slice(0, 10) + '…' : 'vista previa';
-  sheet(`<h3>Ajustes</h3><p>Conectado a la API <b>${esc(u)}</b> · versión ${VERSION}</p>
+  const lz = (function () { try { return localStorage.getItem('nt_launch') || 'ninguna aún'; } catch (e) { return '—'; } })();
+  sheet(`<h3>Ajustes</h3><p>Conectado a la API <b>${esc(u)}</b> · versión ${VERSION}</p><p class="hint" style="word-break:break-all">Última apertura con datos: ${esc(decodeURIComponent(lz))}</p>
     <button class="btn wide" onclick="closeSheet();go({v:'setup'})"><i class="ti ti-plug"></i>Cambiar URL o clave</button>
     <button class="btn wide" onclick="closeSheet();location.reload()"><i class="ti ti-refresh"></i>Recargar la app</button>
     <button class="btn wide dan" onclick="disconnect()"><i class="ti ti-logout"></i>Desconectar este celular</button>

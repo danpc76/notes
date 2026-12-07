@@ -939,16 +939,39 @@ function confirmar(title, text, ok) {
 }
 
 // ── inicio ──
-const VERSION = '1.5';
+const VERSION = '1.6';
 function applyData(d) { S.cats = d.cats || []; S.notes = d.notes || []; S.links = d.links || []; S.habits = d.habits || []; S.log = d.log || {}; }
 function openFromUrl() {
   try {
-    const id = new URLSearchParams(location.search).get('nota');
-    if (id) { history.replaceState({ d: 0 }, '', location.pathname); if (S.notes.some(n => n.id === id)) openNote(id); }
+    const q = new URLSearchParams(location.search), id = q.get('nota');
+    if (id) { history.replaceState({ d: 0 }, '', location.pathname); if (S.notes.some(n => n.id === id)) openNote(id); return; }
+    if (q.has('text') || q.has('url') || q.has('title')) { history.replaceState({ d: 0 }, '', location.pathname); fromShare(q.get('title'), q.get('text'), q.get('url')); return; }
+    const pend = localStorage.getItem('nt_share');
+    if (pend) { localStorage.removeItem('nt_share'); const p = JSON.parse(pend); fromShare(p.title, p.text, p.url); }
   } catch (e) {}
 }
+/* Compartir desde otra app (menú Compartir de Android) → nota nueva ya rellenada */
+function fromShare(title, text, url) {
+  title = String(title || '').trim(); text = String(text || '').trim(); url = String(url || '').trim();
+  if (url && text.indexOf(url) < 0) text = text ? text + String.fromCharCode(10) + url : url;
+  if (!title) {
+    const l = text.split(String.fromCharCode(10)).map(x => x.trim()).filter(x => x && !/^https?:/i.test(x))[0] || '';
+    title = l.length > 80 ? l.slice(0, 77) + '…' : l;
+    if (!title && text) { try { title = new URL(text.match(/https?:\S+/)[0]).hostname.replace(/^www\./, ''); } catch (e) {} }
+  }
+  if (!text && !title) return;
+  newNote();
+  S.edit.title = title; S.edit.text = text;
+  render();
+  setTimeout(() => { grow($('#tx')); const t = $('#tx'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 60);
+  changed();
+  toast('Nota creada con lo compartido · elige la categoría arriba', 3500);
+}
 function init() {
-  if (!window.__mockApi && (!CFG.url || !CFG.key)) { S.view = { v: 'setup' }; render(); return; }
+  if (!window.__mockApi && (!CFG.url || !CFG.key)) {
+    try { const q = new URLSearchParams(location.search); if (q.has('text') || q.has('url')) { localStorage.setItem('nt_share', JSON.stringify({ title: q.get('title'), text: q.get('text'), url: q.get('url') })); history.replaceState({ d: 0 }, '', location.pathname); } } catch (e) {}
+    S.view = { v: 'setup' }; render(); return;
+  }
   let cached = null;
   try { cached = JSON.parse(localStorage.getItem('nt_cache') || 'null'); } catch (e) {}
   if (cached && cached.cats) { applyData(cached); render(); openFromUrl(); }

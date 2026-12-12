@@ -153,6 +153,29 @@ a.row{color:inherit;text-decoration:none}
 .load{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--tx3);padding:60px 0}
 .spin{animation:sp 1s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* ── etapa 1: etiquetas, filtros, enlaces, plantillas, arrastrar, cuadrícula ── */
+.chp.wr{flex-wrap:wrap}
+.chp.sc{overflow-x:auto;scrollbar-width:none;margin:2px 0 4px}.chp.sc::-webkit-scrollbar{display:none}
+.chp.sc button{flex:none;display:inline-flex;align-items:center;gap:5px}
+.tgc{color:var(--ac);font-weight:500}
+.chp button.tgb{color:var(--ac)}
+.lkbox{margin:10px 0 4px;border-top:1px dashed var(--bd2);padding-top:6px}
+.lkbox .lh{font-size:.8rem;color:var(--tx3);margin:4px 4px 2px}
+.lkbox .chp{flex-wrap:wrap}
+.lkbox .chp button{display:inline-flex;align-items:center;gap:6px}
+.lkbox .chp button.nx{border-style:dashed;color:var(--tx3)}
+.tplbar{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;margin:8px 0 0;padding-bottom:2px}
+.tplbar::-webkit-scrollbar{display:none}
+.tplbar .lb{font-size:.82rem;color:var(--tx3);flex:none;display:flex;align-items:center;gap:4px}
+.tplbar button{flex:none;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--ok);background:none;color:var(--ok);font-size:.88rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.iw{position:relative;background:var(--bg)}
+.iw.drag{z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18);border-radius:10px;background:var(--card);opacity:.97}
+.dg{width:26px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--tx3);font-size:1.15rem;flex:none;touch-action:none;cursor:grab;margin-left:-6px}
+.okh{font-size:.8rem;color:var(--tx3);margin:10px 4px 0;display:flex;align-items:center;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:start}
+.grid .card{margin:0;min-height:96px;display:flex;flex-direction:column}
+.grid .card p{-webkit-line-clamp:6}
+.grid .card .meta .path{display:none}
 </style>
 </head>
 <body>
@@ -160,8 +183,8 @@ a.row{color:inherit;text-decoration:none}
 <div id="toast"></div>
 <script>
 const $ = s => document.querySelector(s);
-const S = { sel: null, cats: [], notes: [], links: [], habits: [], log: {}, day: null, lnkEdit: false, statsCat: null, statsDays: 90, url: '', view: { v: 'home' }, stack: [], q: '', open: {}, photo: {}, edit: null, lastCat: null, uploading: 0 };
-try { S.open = JSON.parse(localStorage.getItem('bn_open') || '{}'); S.lastCat = localStorage.getItem('bn_last') || null; } catch (e) {}
+const S = { sel: null, cats: [], notes: [], links: [], habits: [], log: {}, day: null, lnkEdit: false, statsCat: null, statsDays: 90, url: '', view: { v: 'home' }, stack: [], q: '', open: {}, photo: {}, edit: null, lastCat: null, uploading: 0, f: '', grid: false };
+try { S.grid = localStorage.getItem('nt_grid') === '1'; S.open = JSON.parse(localStorage.getItem('bn_open') || '{}'); S.lastCat = localStorage.getItem('bn_last') || null; } catch (e) {}
 function remember() { try { localStorage.setItem('bn_open', JSON.stringify(S.open)); if (S.lastCat) localStorage.setItem('bn_last', S.lastCat); } catch (e) {} }
 
 // ── servidor ──
@@ -253,9 +276,98 @@ function snippet(n, ts) {
   return (s > 0 ? '…' : '') + body.slice(s, s + 160);
 }
 
+// ── etiquetas #hashtag ──
+const HASH_RE = /(^|[\s(\[,;])#((?=[\p{L}\p{N}_-]*\p{L})[\p{L}\p{N}_-]{2,30})/gu;
+function tagsOf(n) { const out = new Set(); let m; const t = noteText(n); HASH_RE.lastIndex = 0; while ((m = HASH_RE.exec(t))) out.add(m[2].toLowerCase()); return [...out]; }
+function allTags() { const c = {}; S.notes.forEach(n => { if (!isTpl(n)) tagsOf(n).forEach(t => { c[t] = (c[t] || 0) + 1; }); }); return Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b, 'es')).map(t => [t, c[t]]); }
+function tagGo(t) { S.q = '#' + t; S.f = ''; if (S.view.v !== 'home') { S.stack = []; S.view = { v: 'home' }; } render(); window.scrollTo(0, 0); }
+
+// ── filtros de búsqueda ──
+const FILTROS = [['fotos', 'photo', 'Con fotos'], ['rem', 'bell', 'Con recordatorio'], ['pend', 'list-check', 'Listas pendientes'], ['semana', 'calendar-week', 'Editadas esta semana']];
+function pasaFiltro(n) {
+  if (S.f === 'fotos') return (n.photos || []).length > 0;
+  if (S.f === 'rem') return !!n.reminder;
+  if (S.f === 'pend') return (n.items || []).some(i => !i.ok && String(i.t || '').trim());
+  if (S.f === 'semana') return Date.now() - new Date(n.updated || n.created || 0) < 7 * 864e5;
+  return true;
+}
+function setF(f) { S.f = S.f === f ? '' : f; $('#hb').innerHTML = homeBody(); $('#fch').innerHTML = filtrosHtml(); }
+function filtrosHtml() { return FILTROS.map(([k, ic, t]) => `<button class="${S.f === k ? 'on' : ''}" onclick="setF('${k}')"><i class="ti ti-${ic}"></i>${t}</button>`).join(''); }
+
+// ── enlaces entre notas [[Título]] ──
+const LINK_RE = /\[\[([^\]\n]{1,120})\]\]/g;
+function linksIn(n) { const out = []; let m; const t = noteText(n); LINK_RE.lastIndex = 0; while ((m = LINK_RE.exec(t))) { const k = m[1].trim(); if (k && !out.some(x => norm(x) === norm(k))) out.push(k); } return out; }
+function byTitle(t) { const k = norm(t).trim(); return S.notes.find(n => norm(n.title).trim() === k); }
+function backlinks(n) { const k = norm(n.title).trim(); if (!k) return []; return S.notes.filter(x => x.id !== n.id && linksIn(x).some(t => norm(t).trim() === k)); }
+function linksHtml() {
+  const n = S.edit; if (!n) return '';
+  const out = linksIn(n), back = backlinks(n);
+  if (!out.length && !back.length) return '';
+  return '<div class="lkbox">' +
+    (out.length ? '<div class="lh">Enlaces en esta nota</div><div class="chp">' + out.map(t => { const d = byTitle(t); return d && d.id !== n.id ? `<button onclick="openLinked('${d.id}')"><i class="ti ti-file-text"></i>${esc(t)}</button>` : d ? '' : `<button class="nx" onclick="createLinked(this.dataset.t)" data-t="${esc(t)}"><i class="ti ti-plus"></i>${esc(t)}</button>`; }).join('') + '</div>' : '') +
+    (back.length ? '<div class="lh">Mencionada en</div><div class="chp">' + back.map(d => `<button onclick="openLinked('${d.id}')"><i class="ti ti-arrow-back-up"></i>${esc(d.title || 'Sin título')}</button>`).join('') + '</div>' : '') + '</div>';
+}
+let lkT = null;
+function rLinks() { const e = $('#lk'); if (e) e.innerHTML = linksHtml(); }
+function openLinked(id) { if (S.edit) { S.view.id = S.edit.id; leaveNote(); } openNote(id); }
+function createLinked(t) {
+  const c = S.edit ? S.edit.cat : null;
+  if (S.edit) { S.view.id = S.edit.id; leaveNote(); }
+  newNote(c); S.edit.title = t; render(); changed(); toast('Nota nueva enlazada: ' + t);
+}
+
+// ── plantillas (las notas de la categoría "Plantillas") ──
+function tplCat() { return S.cats.find(c => norm(c.name).trim() === 'plantillas'); }
+function isTpl(n) { const c = tplCat(); return !!c && n.cat === c.id; }
+function tpls() { const c = tplCat(); return c ? S.notes.filter(n => n.cat === c.id).sort((a, b) => String(a.title).localeCompare(String(b.title), 'es')) : []; }
+function tplHtml() {
+  const n = S.edit; if (!n || !n._nueva || !isEmpty(n) || isTpl(n)) return '';
+  const t = tpls();
+  return '<div class="tplbar" id="tplb"><span class="lb"><i class="ti ti-template"></i>Plantilla:</span>' +
+    (t.length ? t.map(x => `<button onclick="useTpl('${x.id}')">${esc(x.title || 'Sin título')}</button>`).join('') : '<button onclick="seedTpls()"><i class="ti ti-plus"></i>Crear plantillas de ejemplo</button>') + '</div>';
+}
+function useTpl(id) {
+  const t = S.notes.find(x => x.id === id); if (!t || !S.edit) return;
+  S.edit.title = t.title || ''; S.edit.text = t.text || '';
+  S.edit.items = (t.items || []).map(i => ({ t: i.t, ok: false }));
+  delete S.edit._nueva; render(); changed();
+  setTimeout(() => { const x = $('#ti'); if (x) { x.focus(); x.select(); } }, 60);
+  toast('Plantilla aplicada · cambia el título y completa');
+}
+const TPL_EJ = [
+  { title: 'Configuración de equipo', text: 'TAG: \nMarca / modelo: \nUbicación: \nAlimentación: \n\nParámetros:\n\n#configuracion', items: [{ t: 'Foto de placa', ok: false }, { t: 'Respaldo de parámetros', ok: false }, { t: 'Posición de DIP / jumpers', ok: false }] },
+  { title: 'Falla / intervención', text: 'TAG: \nFecha: \nOT: \nSíntoma: \nCausa: \nAcción realizada: \nRepuestos: \nPendiente: \n\n#falla', items: [] },
+  { title: 'Lista de terreno', text: 'Área: \n#terreno', items: [{ t: 'Permiso de trabajo', ok: false }, { t: 'Bloqueo / LOTO', ok: false }, { t: 'Herramientas y repuestos', ok: false }, { t: 'Prueba final y entrega', ok: false }] }
+];
+async function seedTpls() {
+  if (!(await confirmar('¿Crear plantillas de ejemplo?', 'Se crea la categoría "Plantillas" con 3 ejemplos: Configuración de equipo, Falla / intervención y Lista de terreno. Después puedes editarlas o agregar las tuyas: toda nota que pongas en "Plantillas" aparece aquí.', 'Crear'))) return;
+  try {
+    let c = tplCat();
+    if (!c) { c = await api('createCat', 'Plantillas', null); S.cats.push(c); }
+    for (const t of TPL_EJ) { const n = await api('saveNote', { id: uid(), title: t.title, text: t.text, items: t.items, cat: c.id, pinned: false, photos: [], reminder: null }); upsert(n); }
+    const e = $('#tplb'); if (e) e.outerHTML = tplHtml();
+    toast('Plantillas creadas');
+  } catch (e) { toast('No se pudieron crear: ' + errMsg(e), 4000); }
+}
+
+// ── cuadrícula ──
+function toggleGrid() { S.grid = !S.grid; try { localStorage.setItem('nt_grid', S.grid ? '1' : '0'); } catch (e) {} keepScroll(render); }
+const gridBtn = () => `<button class="ib" onclick="toggleGrid()" aria-label="${S.grid ? 'Ver como lista' : 'Ver en cuadrícula'}"><i class="ti ti-${S.grid ? 'list' : 'layout-grid'}"></i></button>`;
+const lista = (ns, o) => `<div class="${S.grid ? 'grid' : ''}">${ns.map(n => card(n, o)).join('')}</div>`;
+
 // ── navegación ──
 function go(v) { S.sel = null; S.stack.push(S.view); S.view = v; try { history.pushState({ d: S.stack.length }, ''); } catch (e) {} render(); window.scrollTo(0, 0); }
-function back() { if (S.sel) { S.sel = null; return render(); } if (S.view.v === 'note') leaveNote(); S.view = S.stack.pop() || { v: 'home' }; render(); }
+function back() {
+  if (S.sel) { S.sel = null; return render(); }
+  if (S.view.v === 'note') leaveNote();
+  S.view = S.stack.pop() || { v: 'home' };
+  if (S.view.v === 'note') {
+    const n = S.notes.find(x => x.id === S.view.id);
+    if (!n) { S.view = S.stack.pop() || { v: 'home' }; return render(); }
+    S.edit = JSON.parse(JSON.stringify(n)); render(); loadPhotos(); return;
+  }
+  render();
+}
 function render() {
   const v = S.view.v;
   if (v !== 'setup' && S.cats.length) cacheLater();
@@ -270,13 +382,15 @@ function card(n, o) {
   o = o || {};
   const ts = o.ts || [], ph = (n.photos || []).length, r = n.reminder, past = r && new Date(r) < new Date(), s = snippet(n, ts);
   const k = catColor(n.cat);
-  const sel = S.sel && S.sel.has(n.id);
-  return `<div class="card${n.pinned ? ' pin' : ''}${sel ? ' selc' : ''}"${k ? ` style="box-shadow:inset 4px 0 0 ${k}"` : ''} onclick="cardTap('${n.id}')" oncontextmenu="event.preventDefault();selStart('${n.id}')">
+  const sel = S.sel && S.sel.has(n.id), tg = tagsOf(n).slice(0, 3);
+  const est = k ? (S.grid ? `background:color-mix(in srgb,${k} 13%,var(--card));border-color:color-mix(in srgb,${k} 35%,var(--bd))` : `box-shadow:inset 4px 0 0 ${k}`) : '';
+  return `<div class="card${n.pinned ? ' pin' : ''}${sel ? ' selc' : ''}"${est ? ` style="${est}"` : ''} onclick="cardTap('${n.id}')" oncontextmenu="event.preventDefault();selStart('${n.id}')">
     <div class="ch">${S.sel ? `<i class="ti ti-${sel ? 'square-check' : 'square'} ckb"></i>` : ''}<h4>${n.title ? hl(n.title, ts) : '<span class="mut">Sin título</span>'}</h4>${n.pinned ? '<i class="ti ti-pin pinic"></i>' : ''}</div>
     ${s ? `<p>${hl(s, ts)}</p>` : ''}
     <div class="meta"><span>${fmtDate(n.updated)}</span>
       ${r ? `<span class="${past ? 'dan' : 'rem'}"><i class="ti ti-bell"></i> ${fmtRem(r)}</span>` : ''}
       ${ph ? `<span><i class="ti ti-photo"></i> ${ph}</span>` : ''}
+      ${tg.map(t => `<span class="tgc">#${esc(t)}</span>`).join('')}
       ${o.path ? `<span class="path">${esc(path(n.cat))}</span>` : ''}</div></div>`;
 }
 
@@ -285,18 +399,21 @@ function vHome() {
   return `<div class="top"><h1>Notes</h1><button class="ib" onclick="reload()" aria-label="Actualizar"><i class="ti ti-refresh"></i></button><button class="ib" onclick="settings()" aria-label="Ajustes"><i class="ti ti-settings"></i></button></div>
   <div class="search"><i class="ti ti-search"></i><input id="q" type="search" placeholder="Buscar en todas las notas" value="${esc(S.q)}" oninput="onQ(this.value)" autocomplete="off">
   <button class="ib sm" id="qx" onclick="clearQ()" style="${S.q ? '' : 'display:none'}" aria-label="Borrar búsqueda"><i class="ti ti-x"></i></button></div>
+  <div class="chp sc" id="fch">${filtrosHtml()}</div>
   <div id="hb">${homeBody()}</div>
   <button class="fab" onclick="newNote()" aria-label="Nueva nota"><i class="ti ti-plus"></i></button>`;
 }
 function onQ(v) { S.q = v; $('#hb').innerHTML = homeBody(); $('#qx').style.display = v ? '' : 'none'; }
-function clearQ() { S.q = ''; render(); }
+function clearQ() { S.q = ''; S.f = ''; render(); }
 function homeBody() {
   const ts = terms(S.q);
-  if (ts.length) {
-    const r = sortNotes(S.notes.filter(n => matches(n, ts))), nc = new Set(r.map(n => n.cat)).size;
-    return `<div class="sec">${r.length} resultado${r.length === 1 ? '' : 's'}${r.length ? ` en ${nc} categoría${nc === 1 ? '' : 's'}` : ''}</div>` +
-      (r.map(n => card(n, { ts, path: true })).join('') || '<div class="empty">No hay notas con ese texto.</div>');
+  if (ts.length || S.f) {
+    const r = sortNotes(S.notes.filter(n => !isTpl(n) && pasaFiltro(n) && (!ts.length || matches(n, ts)))), nc = new Set(r.map(n => n.cat)).size;
+    const fl = S.f ? FILTROS.find(x => x[0] === S.f)[2].toLowerCase() : '';
+    return `<div class="sec" style="display:flex;align-items:center"><span style="flex:1">${r.length} resultado${r.length === 1 ? '' : 's'}${fl ? ' · ' + fl : ''}${r.length ? ` en ${nc} categoría${nc === 1 ? '' : 's'}` : ''}</span>${gridBtn()}</div>` +
+      (r.length ? lista(r, { ts, path: true }) : '<div class="empty">No hay notas que cumplan esto.</div>');
   }
+  const tgs = allTags();
   const pins = sortNotes(S.notes.filter(n => n.pinned));
   const upN = S.notes.filter(n => n.reminder && new Date(n.reminder) >= new Date()).length;
   return (pins.length ? '<div class="sec">Fijadas</div>' + pins.map(n => card(n, { path: true })).join('') : '') +
@@ -306,6 +423,7 @@ function homeBody() {
     <div class="row" onclick="openStats()"><i class="ti ti-chart-bar ic" style="color:#1d9e75"></i><span class="nm">Estadísticas</span><span class="n">por TAG</span></div>
     <div class="row" onclick="openDiario()"><i class="ti ti-barbell ic" style="color:var(--ok)"></i><span class="nm">Ejercicios</span><span class="n">${(([c, t]) => t ? `${c} de ${t} hoy` : 'nuevo')(dayScore(today()))}</span></div>
     <div class="row" onclick="go({v:'all'})"><i class="ti ti-notes ic"></i><span class="nm">Todas las notas</span><span class="n">${S.notes.length}</span></div>
+    ${tgs.length ? '<div class="sec">Etiquetas</div><div class="chp wr">' + tgs.slice(0, 24).map(([t, c]) => `<button class="tgb" onclick="tagGo('${esc(t)}')">#${esc(t)} <span class="mut">${c}</span></button>`).join('') + '</div>' : ''}
     <div class="sec">Categorías</div>${tree(null, 0)}
     <div class="row acc" onclick="newCat(null)"><i class="ti ti-folder-plus ic"></i><span class="nm">Nueva categoría</span></div>`;
 }
@@ -415,11 +533,11 @@ function vCat() {
   if (!c) { S.view = { v: 'home' }; return vHome(); }
   const subs = kids(c.id), ns = sortNotes(S.notes.filter(n => n.cat === c.id));
   return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>${catColor(c.id) ? `<i class="ti ti-folder" style="color:${catColor(c.id)}"></i> ` : ''}${esc(c.name)}</h1>
-    <button class="ib" onclick="catMenu('${c.id}')" aria-label="Opciones"><i class="ti ti-dots-vertical"></i></button></div>
+    ${gridBtn()}<button class="ib" onclick="catMenu('${c.id}')" aria-label="Opciones"><i class="ti ti-dots-vertical"></i></button></div>
     ${c.parent ? `<div class="crumb">${esc(path(c.parent))}</div>` : ''}
     ${norm(c.name).startsWith('personal') ? diarioRow() : ''}
     ${subs.length ? '<div class="sec">Subcategorías</div>' + subs.map(s => `<div class="row" onclick="go({v:'cat',id:'${s.id}'})">${fic(s.id)}<span class="nm">${esc(s.name)}</span><span class="n">${countDeep(s.id)}</span></div>`).join('') : ''}
-    <div class="sec">Notas</div>${ns.map(n => card(n)).join('') || '<div class="empty">Sin notas aquí todavía.<br>Toca + para crear una.</div>'}
+    <div class="sec">${isTpl({ cat: c.id }) ? 'Plantillas · aparecen al crear una nota nueva' : 'Notas'}</div>${ns.length ? lista(ns) : '<div class="empty">Sin notas aquí todavía.<br>Toca + para crear una.</div>'}
     <button class="fab" onclick="newNote('${c.id}')" aria-label="Nueva nota"><i class="ti ti-plus"></i></button>`;
 }
 function catMenu(id) {
@@ -479,8 +597,8 @@ function vRem() {
     ${past.length ? '<div class="sec">Vencidos</div>' + past.map(n => card(n, { path: true })).join('') : ''}`;
 }
 function vAll() {
-  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Todas las notas</h1></div>
-    ${sortNotes(S.notes).map(n => card(n, { path: true })).join('') || '<div class="empty">Aún no tienes notas.</div>'}
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Todas las notas</h1>${gridBtn()}</div>
+    ${S.notes.length ? lista(sortNotes(S.notes.filter(n => !isTpl(n))), { path: true }) : '<div class="empty">Aún no tienes notas.</div>'}
     <button class="fab" onclick="newNote()" aria-label="Nueva nota"><i class="ti ti-plus"></i></button>`;
 }
 
@@ -636,7 +754,7 @@ async function selDel() {
 function newNote(catId) {
   const c = (catId && cat(catId)) ? catId : (S.lastCat && cat(S.lastCat)) ? S.lastCat : (kids(null)[0] || {}).id;
   const now = new Date().toISOString();
-  S.edit = { id: uid(), title: '', text: '', items: [], photos: [], cat: c, pinned: false, reminder: null, created: now, updated: now };
+  S.edit = { id: uid(), title: '', text: '', items: [], photos: [], cat: c, pinned: false, reminder: null, created: now, updated: now, _nueva: true };
   go({ v: 'note' });
   setTimeout(() => { const t = $('#ti'); if (t) t.focus(); }, 60);
 }
@@ -652,12 +770,13 @@ function vNote() {
   return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><span id="st" class="st"></span><span style="flex:1"></span>
     <button id="pinb" class="ib${n.pinned ? ' on' : ''}" onclick="togglePin()" aria-label="Fijar"><i class="ti ti-pin"></i></button>
     <button class="ib" onclick="delNote()" aria-label="Borrar nota"><i class="ti ti-trash"></i></button></div>
-    <button class="catsel" onclick="pickCat()"><i id="cfi" class="ti ti-folder" style="${catColor(n.cat) ? 'color:' + catColor(n.cat) : ''}"></i><span id="cpath">${esc(path(n.cat))}</span><i class="ti ti-chevron-down"></i></button>
+    <button class="catsel" onclick="pickCat()"><i id="cfi" class="ti ti-folder" style="${catColor(n.cat) ? 'color:' + catColor(n.cat) : ''}"></i><span id="cpath">${esc(path(n.cat))}</span><i class="ti ti-chevron-down"></i></button>${tplHtml()}
     <input id="ti" class="tin" placeholder="Título" value="${esc(n.title)}" oninput="S.edit.title=this.value;changed()">
     <textarea id="tx" class="txa" rows="1" placeholder="Escribe aquí…" oninput="S.edit.text=this.value;grow(this);changed()">${esc(n.text)}</textarea>
     <div id="items">${itemsHtml()}</div>
     <div id="ph" class="phs">${photosHtml()}</div>
     <div id="rm">${remHtml()}</div>
+    <div id="lk">${linksHtml()}</div>
     <div class="meta" style="margin:14px 4px">Creada ${fmtDate(n.created)}${n.updated && n.updated !== n.created ? ' · editada ' + fmtDate(n.updated) : ''}</div>
     <div class="tbar">
       <div class="shr"><span class="lb"><i class="ti ti-share"></i>Compartir PDF</span>
@@ -677,17 +796,50 @@ function togglePin() { S.edit.pinned = !S.edit.pinned; $('#pinb').classList.togg
 function itemsHtml() {
   const it = S.edit.items || [];
   if (!it.length) return '';
-  const k = catColor(S.edit.cat) || 'var(--bd2)';
-  return it.map((x, i) => `<div class="item${x.ok ? ' ok' : ''}"><button class="ck" onclick="tick(${i})" aria-label="Marcar"><i class="ti ti-${x.ok ? 'square-check' : 'square'}"></i></button>
+  const k = catColor(S.edit.cat) || 'var(--bd2)', nOk = it.filter(x => x.ok).length;
+  let primerOk = true;
+  return it.map((x, i) => {
+    let h = '';
+    if (x.ok && primerOk && nOk < it.length) { primerOk = false; h += `<div class="okh"><i class="ti ti-circle-check"></i>Marcados (${nOk})</div>`; }
+    return h + `<div class="iw" data-i="${i}"><div class="item${x.ok ? ' ok' : ''}"><span class="dg" onpointerdown="dragStart(event,${i})" aria-label="Arrastrar para reordenar"><i class="ti ti-grip-vertical"></i></span><button class="ck" onclick="tick(${i})" aria-label="Marcar"><i class="ti ti-${x.ok ? 'square-check' : 'square'}"></i></button>
     <textarea class="itx" rows="1" placeholder="Ítem" oninput="S.edit.items[${i}].t=this.value;grow(this);changed()" onkeydown="itemKey(event,this,${i})">${esc(x.t)}</textarea>
     <button class="ib sm" onclick="rmItem(${i})" aria-label="Quitar ítem"><i class="ti ti-x"></i></button></div>` +
     (x.c != null
       ? `<textarea class="icom" rows="1" data-i="${i}" style="border-left-color:${k}" placeholder="Comentario: qué se hizo, en qué quedó…" oninput="S.edit.items[${i}].c=this.value;grow(this);changed()" onblur="comBlur(${i})">${esc(x.c)}</textarea>`
-      : `<button class="addc" onclick="addCom(${i})"><i class="ti ti-plus"></i>Agregar comentario</button>`)).join('') +
+      : `<button class="addc" onclick="addCom(${i})"><i class="ti ti-plus"></i>Agregar comentario</button>`) + '</div>';
+  }).join('') +
     '<div class="row acc sm" onclick="addItem()"><i class="ti ti-plus ic"></i><span class="nm">Agregar ítem</span></div>';
 }
-/* Enter dentro de un ítem = salto de línea en el mismo ítem.
-   Enter otra vez en una línea vacía al final = pasa a un ítem nuevo (como en Keep). */
+/* Arrastrar un ítem (con su comentario) tomando la manilla ⋮⋮ */
+let DR = null;
+function dragStart(ev, i) {
+  ev.preventDefault();
+  const el = document.querySelector(`#items .iw[data-i="${i}"]`); if (!el) return;
+  const all = [...document.querySelectorAll('#items .iw')];
+  DR = { i, el, y0: ev.clientY, mids: all.map(w => { const r = w.getBoundingClientRect(); return r.top + r.height / 2; }), hs: all.map(w => w.getBoundingClientRect().height), all, to: i };
+  el.classList.add('drag');
+  ev.target.setPointerCapture && ev.target.setPointerCapture(ev.pointerId);
+  document.addEventListener('pointermove', dragMove);
+  document.addEventListener('pointerup', dragEnd, { once: true });
+  document.addEventListener('pointercancel', dragEnd, { once: true });
+}
+function dragMove(ev) {
+  if (!DR) return;
+  const dy = ev.clientY - DR.y0; DR.el.style.transform = `translateY(${dy}px)`;
+  const y = DR.mids[DR.i] + dy; let to = 0;
+  DR.mids.forEach((m, k) => { if (k !== DR.i && y > m) to = k < DR.i ? k + 1 : k; else if (k === DR.i && y > m) to = Math.max(to, k); });
+  to = DR.mids.filter((m, k) => k !== DR.i && y > m).length;
+  DR.to = to;
+  const h = DR.hs[DR.i];
+  DR.all.forEach((w, k) => { if (k === DR.i) return; let s = 0; if (DR.i < to && k > DR.i && k <= to) s = -h; if (DR.i > to && k >= to && k < DR.i) s = h; w.style.transform = s ? `translateY(${s}px)` : ''; w.style.transition = 'transform .12s'; });
+}
+function dragEnd() {
+  document.removeEventListener('pointermove', dragMove);
+  if (!DR) return;
+  const { i, to } = DR; DR = null;
+  if (to !== i) { const it = S.edit.items, [x] = it.splice(i, 1); it.splice(to, 0, x); changed(); }
+  rItems();
+}
 function itemKey(ev, ta, i) {
   if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing) return;
   const v = ta.value, NL = String.fromCharCode(10), fin = ta.selectionStart === v.length && ta.selectionEnd === v.length;
@@ -701,7 +853,7 @@ function itemKey(ev, ta, i) {
 function rItems() { $('#items').innerHTML = itemsHtml(); document.querySelectorAll('#items .icom, #items .itx').forEach(grow); }
 function addCom(i) { S.edit.items[i].c = ''; rItems(); const t = document.querySelector(`#items .icom[data-i="${i}"]`); if (t) t.focus(); }
 function comBlur(i) { const x = S.edit && S.edit.items[i]; if (x && x.c != null && !String(x.c).trim()) { delete x.c; rItems(); changed(); } }
-function tick(i) { S.edit.items[i].ok = !S.edit.items[i].ok; rItems(); changed(); }
+function tick(i) { const it = S.edit.items; it[i].ok = !it[i].ok; S.edit.items = it.filter(x => !x.ok).concat(it.filter(x => x.ok)); rItems(); changed(); }
 function addItem(at) {
   S.edit.items = S.edit.items || [];
   const i = at == null ? S.edit.items.length : at;
@@ -886,7 +1038,7 @@ async function mailGo() {
 const Q = new Map(); let tmr = null, busy = false, lastErr = false;
 const isEmpty = n => !String(n.title || '').trim() && !String(n.text || '').trim() && !(n.items || []).some(i => String(i.t).trim()) && !(n.photos || []).length && !n.reminder;
 const clean = n => ({ id: n.id, title: n.title, text: n.text, items: n.items, cat: n.cat, pinned: n.pinned, photos: n.photos, reminder: n.reminder });
-function changed() { Q.set(S.edit.id, S.edit); status(); clearTimeout(tmr); tmr = setTimeout(flush, 1500); }
+function changed() { const tb = $('#tplb'); if (tb && !isEmpty(S.edit)) { tb.remove(); delete S.edit._nueva; } clearTimeout(lkT); lkT = setTimeout(rLinks, 400); Q.set(S.edit.id, S.edit); status(); clearTimeout(tmr); tmr = setTimeout(flush, 1500); }
 function upsert(n) { const i = S.notes.findIndex(x => x.id === n.id); if (i >= 0) S.notes[i] = n; else S.notes.push(n); }
 async function flush() {
   clearTimeout(tmr); tmr = null;
@@ -951,7 +1103,7 @@ function confirmar(title, text, ok) {
 }
 
 // ── inicio ──
-const VERSION = '1.8';
+const VERSION = '1.9';
 function applyData(d) { S.cats = d.cats || []; S.notes = d.notes || []; S.links = d.links || []; S.habits = d.habits || []; S.log = d.log || {}; }
 function openFromUrl() {
   try {

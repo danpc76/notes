@@ -679,12 +679,24 @@ function itemsHtml() {
   if (!it.length) return '';
   const k = catColor(S.edit.cat) || 'var(--bd2)';
   return it.map((x, i) => `<div class="item${x.ok ? ' ok' : ''}"><button class="ck" onclick="tick(${i})" aria-label="Marcar"><i class="ti ti-${x.ok ? 'square-check' : 'square'}"></i></button>
-    <textarea class="itx" rows="1" placeholder="Ítem" oninput="if(this.value.indexOf(String.fromCharCode(10))>=0)this.value=this.value.split(String.fromCharCode(10)).join(' ');S.edit.items[${i}].t=this.value;grow(this);changed()" onkeydown="if(event.key==='Enter'){event.preventDefault();addItem(${i + 1})}">${esc(x.t)}</textarea>
+    <textarea class="itx" rows="1" placeholder="Ítem" oninput="S.edit.items[${i}].t=this.value;grow(this);changed()" onkeydown="itemKey(event,this,${i})">${esc(x.t)}</textarea>
     <button class="ib sm" onclick="rmItem(${i})" aria-label="Quitar ítem"><i class="ti ti-x"></i></button></div>` +
     (x.c != null
       ? `<textarea class="icom" rows="1" data-i="${i}" style="border-left-color:${k}" placeholder="Comentario: qué se hizo, en qué quedó…" oninput="S.edit.items[${i}].c=this.value;grow(this);changed()" onblur="comBlur(${i})">${esc(x.c)}</textarea>`
       : `<button class="addc" onclick="addCom(${i})"><i class="ti ti-plus"></i>Agregar comentario</button>`)).join('') +
     '<div class="row acc sm" onclick="addItem()"><i class="ti ti-plus ic"></i><span class="nm">Agregar ítem</span></div>';
+}
+/* Enter dentro de un ítem = salto de línea en el mismo ítem.
+   Enter otra vez en una línea vacía al final = pasa a un ítem nuevo (como en Keep). */
+function itemKey(ev, ta, i) {
+  if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing) return;
+  const v = ta.value, NL = String.fromCharCode(10), fin = ta.selectionStart === v.length && ta.selectionEnd === v.length;
+  if (!v.trim()) { ev.preventDefault(); return; }
+  if (fin && v.slice(-1) === NL) {
+    ev.preventDefault();
+    ta.value = v.replace(/\s+$/, ''); S.edit.items[i].t = ta.value; changed();
+    addItem(i + 1);
+  }
 }
 function rItems() { $('#items').innerHTML = itemsHtml(); document.querySelectorAll('#items .icom, #items .itx').forEach(grow); }
 function addCom(i) { S.edit.items[i].c = ''; rItems(); const t = document.querySelector(`#items .icom[data-i="${i}"]`); if (t) t.focus(); }
@@ -939,7 +951,7 @@ function confirmar(title, text, ok) {
 }
 
 // ── inicio ──
-const VERSION = '1.7';
+const VERSION = '1.8';
 function applyData(d) { S.cats = d.cats || []; S.notes = d.notes || []; S.links = d.links || []; S.habits = d.habits || []; S.log = d.log || {}; }
 function openFromUrl() {
   try {

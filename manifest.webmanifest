@@ -30,13 +30,74 @@
     }
   ],
   "share_target": {
-    "action": "https://danpc76.github.io/notes/",
-    "method": "GET",
-    "enctype": "application/x-www-form-urlencoded",
+    "action": "https://danpc76.github.io/notes/compartir",
+    "method": "POST",
+    "enctype": "multipart/form-data",
     "params": {
       "title": "title",
       "text": "text",
-      "url": "url"
+      "url": "url",
+      "files": [
+        {
+          "name": "archivos",
+          "accept": [
+            "image/*",
+            "application/pdf",
+            ".pdf",
+            "text/plain"
+          ]
+        }
+      ]
     }
-  }
+  },
+  "shortcuts": [
+    {
+      "name": "Nueva nota",
+      "short_name": "Nota",
+      "url": "https://danpc76.github.io/notes/?nueva=nota",
+      "icons": [
+        {
+          "src": "icons/sc-nota.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Nueva lista",
+      "short_name": "Lista",
+      "url": "https://danpc76.github.io/notes/?nueva=lista",
+      "icons": [
+        {
+          "src": "icons/sc-lista.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Dictar nota",
+      "short_name": "Dictar",
+      "url": "https://danpc76.github.io/notes/?nueva=dictar",
+      "icons": [
+        {
+          "src": "icons/sc-dictar.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Escanear documento",
+      "short_name": "Escanear",
+      "url": "https://danpc76.github.io/notes/?nueva=escanear",
+      "icons": [
+        {
+          "src": "icons/sc-escanear.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }

@@ -1288,7 +1288,7 @@ function confirmar(title, text, ok) {
 }
 
 // ── inicio ──
-const VERSION = '2.0';
+const VERSION = '2.1';
 function vis() { S.notes = S.all.filter(n => !n.trashed && !n.archived); }
 function applyData(d) { S.cats = d.cats || []; S.all = d.notes || []; vis(); S.links = d.links || []; S.habits = d.habits || []; S.log = d.log || {}; }
 function openFromUrl() {
@@ -1296,12 +1296,53 @@ function openFromUrl() {
     const q = new URLSearchParams(location.search), id = q.get('nota');
     if (id) { history.replaceState({ d: 0 }, '', location.pathname); if (S.all.some(n => n.id === id)) openNote(id); return; }
     if (q.has('text') || q.has('url') || q.has('title')) { history.replaceState({ d: 0 }, '', location.pathname); fromShare(q.get('title'), q.get('text'), q.get('url')); return; }
+    if (q.has('compartido')) { history.replaceState({ d: 0 }, '', location.pathname); if (q.get('compartido') === 'error') toast('No se pudo recibir lo compartido', 4000); else leerCompartido(); return; }
+    if (q.has('nueva')) { history.replaceState({ d: 0 }, '', location.pathname); atajo(q.get('nueva')); return; }
     const pend = localStorage.getItem('nt_share');
     if (pend) { localStorage.removeItem('nt_share'); const p = JSON.parse(pend); fromShare(p.title, p.text, p.url); }
   } catch (e) {}
 }
 /* Compartir desde otra app (menú Compartir de Android) → nota nueva ya rellenada */
-function fromShare(title, text, url) {
+/* Accesos directos del ícono (mantener presionado el ícono de Notes) */
+function atajo(k) {
+  newNote();
+  if (k === 'lista') { addItem(); return; }
+  if (k === 'dictar') { setTimeout(dictar, 300); return; }
+  if (k === 'escanear') {
+    sheet(`<h3>Escanear documento</h3><p>Toma una foto de la hoja; después ajustas las esquinas.</p>
+      <button class="btn pri wide" style="justify-content:center" onclick="closeSheet();$('#scan').click()"><i class="ti ti-camera"></i>Tomar foto</button>
+      <button class="btn wide" style="justify-content:center" onclick="closeSheet()">Cancelar</button>`);
+  }
+}
+/* Archivos compartidos desde otra app: los deja el service worker en la caché "notes-share" */
+async function leerCompartido() {
+  try {
+    const c = await caches.open('notes-share'), r = await c.match('./_compartido/meta');
+    if (!r) return;
+    const meta = await r.json(), files = [];
+    for (const f of meta.files || []) { const x = await c.match(f.key); if (x) files.push(new File([await x.blob()], f.name, { type: f.type })); }
+    for (const k of await c.keys()) await c.delete(k);
+    fromShare(meta.title, meta.text, meta.url, files);
+  } catch (e) { toast('No se pudo leer lo compartido: ' + errMsg(e), 4000); }
+}
+async function adjuntar(ed, files) {
+  const fotos = files.filter(f => /^image\//.test(f.type)), otros = files.filter(f => !/^image\//.test(f.type));
+  if (fotos.length) await addPhotos(fotos);
+  for (const f of otros) {
+    if (f.size > 20 * 1048576) { toast(f.name + ' pesa más de 20 MB, no se adjuntó', 4000); continue; }
+    toast('Subiendo ' + f.name + '…', 8000);
+    try {
+      const data = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ko(new Error('no se pudo leer')); r.readAsDataURL(f); });
+      const a = await api('uploadFile', data, f.name);
+      const NL = String.fromCharCode(10);
+      ed.text = (ed.text ? ed.text.replace(/\s*$/, '') + NL + NL : '') + '📎 ' + a.name + ': ' + a.url;
+      if (S.edit === ed) { const t = $('#tx'); if (t) { t.value = ed.text; grow(t); } changed(); } else { Q.set(ed.id, ed); flush(); }
+      toast('Adjunto guardado en Drive: ' + a.name);
+    } catch (e) { toast('No se pudo subir ' + f.name + ': ' + errMsg(e), 4500); }
+  }
+}
+function fromShare(title, text, url, files) {
+  files = files || [];
   title = String(title || '').trim(); text = String(text || '').trim(); url = String(url || '').trim();
   if (url && text.indexOf(url) < 0) text = text ? text + String.fromCharCode(10) + url : url;
   if (!title) {
@@ -1309,9 +1350,11 @@ function fromShare(title, text, url) {
     title = l.length > 80 ? l.slice(0, 77) + '…' : l;
     if (!title && text) { try { title = new URL(text.match(/https?:\S+/)[0]).hostname.replace(/^www\./, ''); } catch (e) {} }
   }
-  if (!text && !title) return;
+  if (!title && files.length) title = files.length === 1 ? files[0].name.replace(/\.[a-z0-9]{1,5}$/i, '') : files.length + ' archivos compartidos';
+  if (!text && !title && !files.length) return;
   newNote();
   S.edit.title = title; S.edit.text = text;
+  if (files.length) setTimeout(() => adjuntar(S.edit, files), 200);
   render();
   setTimeout(() => { grow($('#tx')); const t = $('#tx'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 60);
   changed();

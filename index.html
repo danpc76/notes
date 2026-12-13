@@ -14,6 +14,7 @@
 @media (prefers-color-scheme:dark){:root{--bg:#1b1b1a;--card:#262624;--tx:#f1efe8;--tx2:#bdbbb2;--tx3:#8f8d86;--bd:#3a3936;--bd2:#4c4b47;--ac:#86b6ef;--acbg:#1f3550;--warn:#e3a94a;--dan:#f19388;--danbg:#4a2422;--ok:#82c785;--mark:#6e5c12}}
 *{box-sizing:border-box}
 html{font-size:19px}
+html.fs1{font-size:17px}html.fs3{font-size:22px}html.fs4{font-size:25px}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
 #app{max-width:640px;margin:0 auto;padding:6px 12px 110px;min-height:100vh}
@@ -184,11 +185,25 @@ a.row{color:inherit;text-decoration:none}
 .badge{font-size:.75rem;padding:1px 7px;border-radius:8px;background:var(--bd);color:var(--tx2)}
 .scanv{display:flex;flex-direction:column;align-items:center;gap:10px}
 .scanv canvas{max-width:100%;max-height:52vh;border-radius:10px;border:1px solid var(--bd2);touch-action:none}
+/* tamaño de letra y emojis de categoría */
+.emo{font-size:1.3rem;line-height:1;width:1.35rem;text-align:center;font-style:normal}
+.fsr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 14px}
+.fsr button{height:64px;border-radius:12px;border:1px solid var(--bd2);background:var(--card);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--tx)}
+.fsr button.on{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.fsr button small{font-size:11px;color:var(--tx3)}
+.emg{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin:8px 0}
+.emg button{height:48px;font-size:26px;border-radius:10px;border:1px solid var(--bd);background:var(--card);cursor:pointer}
+.emg button.on{border:2px solid var(--ok)}
+.emin{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.emin input{flex:1;min-width:0;height:48px;font-size:24px;border:1px solid var(--bd2);border-radius:10px;padding:0 12px;background:var(--card);color:var(--tx)}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="toast"></div>
+<script>
+try { const f = localStorage.getItem('nt_fs'); if (f && f !== '2') document.documentElement.classList.add('fs' + f); } catch (e) {}
+</script>
 <script>
 const $ = s => document.querySelector(s);
 const S = { sel: null, cats: [], notes: [], links: [], habits: [], log: {}, day: null, lnkEdit: false, statsCat: null, statsDays: 90, url: '', view: { v: 'home' }, stack: [], q: '', open: {}, photo: {}, edit: null, lastCat: null, uploading: 0, f: '', grid: false, all: [] };
@@ -252,7 +267,7 @@ function desc(id) { const out = [id]; kids(id).forEach(k => out.push(...desc(k.i
 function countDeep(id) { const ids = desc(id); return S.notes.filter(n => ids.includes(n.cat)).length; }
 const COLORS = ['#378add', '#1d9e75', '#639922', '#ba7517', '#d85a30', '#e24b4a', '#7f77dd', '#d4537e', '#888780'];
 function catColor(id) { let c = cat(id), g = 0; while (c && g++ < 30) { if (c.color) return c.color; c = cat(c.parent); } return ''; }
-const fic = id => { const k = catColor(id); return `<i class="ti ti-folder ic"${k ? ` style="color:${k}"` : ''}></i>`; };
+const fic = id => { const c = cat(id); if (c && c.emoji) return `<i class="ic emo">${esc(c.emoji)}</i>`; const k = catColor(id); return `<i class="ti ti-folder ic"${k ? ` style="color:${k}"` : ''}></i>`; };
 const sortNotes = a => a.slice().sort((x, y) => (y.pinned - x.pinned) || String(y.updated).localeCompare(String(x.updated)));
 
 // ── búsqueda ──
@@ -541,7 +556,7 @@ function vCat() {
   const c = cat(S.view.id);
   if (!c) { S.view = { v: 'home' }; return vHome(); }
   const subs = kids(c.id), ns = sortNotes(S.notes.filter(n => n.cat === c.id));
-  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>${catColor(c.id) ? `<i class="ti ti-folder" style="color:${catColor(c.id)}"></i> ` : ''}${esc(c.name)}</h1>
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>${c.emoji ? esc(c.emoji) + ' ' : catColor(c.id) ? `<i class="ti ti-folder" style="color:${catColor(c.id)}"></i> ` : ''}${esc(c.name)}</h1>
     ${gridBtn()}<button class="ib" onclick="catMenu('${c.id}')" aria-label="Opciones"><i class="ti ti-dots-vertical"></i></button></div>
     ${c.parent ? `<div class="crumb">${esc(path(c.parent))}</div>` : ''}
     ${norm(c.name).startsWith('personal') ? diarioRow() : ''}
@@ -555,6 +570,7 @@ function catMenu(id) {
     <button class="btn wide" onclick="closeSheet();newCat('${id}')"><i class="ti ti-folder-plus"></i>Nueva subcategoría</button>
     <button class="btn wide" onclick="closeSheet();renCat('${id}')"><i class="ti ti-edit"></i>Renombrar</button>
     <button class="btn wide" onclick="colorSheet('${id}')"><i class="ti ti-palette"></i>Color</button>
+    <button class="btn wide" onclick="emojiSheet('${id}')">${c.emoji ? `<span style="font-size:1.3rem">${esc(c.emoji)}</span>` : '<i class="ti ti-mood-smile"></i>'}Emoji</button>
     <button class="btn wide" onclick="closeSheet();openStats('${id}')"><i class="ti ti-chart-bar"></i>Estadísticas</button>
     <button class="btn wide" onclick="closeSheet();selStart()"><i class="ti ti-checkbox"></i>Seleccionar notas</button>
     <button class="btn wide dan" onclick="closeSheet();delCat('${id}')"><i class="ti ti-trash"></i>Borrar categoría</button>`);
@@ -588,6 +604,30 @@ function colorSheet(id) {
   sheet(`<h3>Color de "${esc(c.name)}"</h3><div class="sw">${COLORS.map(k => `<button class="${k === cur ? 'on' : ''}" style="background:${k}" onclick="setColor('${id}','${k}')" aria-label="Color"></button>`).join('')}</div>
     <div class="acts">${cur ? `<button class="btn" onclick="setColor('${id}','')"><i class="ti ti-droplet-off"></i>Quitar color</button>` : ''}<span style="flex:1"></span><button class="btn" onclick="closeSheet()">Cerrar</button></div>
     <p class="hint">Las subcategorías sin color propio usan el de su categoría superior.</p>`);
+}
+const EMOJIS = ['🏭', '🔧', '⚙️', '🛠️', '⚡', '🔌', '🌡️', '📈', '🧪', '💧', '🪵', '🧾', '📋', '📌', '✅', '⏳', '🚧', '🦺', '📞', '💼', '🏠', '🚗', '🛒', '💰', '❤️', '🏥', '💊', '🏃', '🍳', '🌱', '🐶', '👨‍👩‍👧', '🎓', '📚', '🤖', '💡', '🖨️', '🎮', '✈️', '🎵', '📷', '⭐'];
+function emojiSheet(id) {
+  const c = cat(id), cur = c.emoji || '';
+  sheet(`<h3>Emoji de "${esc(c.name)}"</h3><div class="emg">${EMOJIS.map(e => `<button class="${e === cur ? 'on' : ''}" onclick="setEmoji('${id}',this.textContent)">${e}</button>`).join('')}</div>
+    <div class="emin"><input id="emx" maxlength="8" placeholder="Otro: pega o elige del teclado" value="${esc(EMOJIS.includes(cur) ? '' : cur)}"><button class="btn ok" onclick="setEmoji('${id}',$('#emx').value.trim())">Usar</button></div>
+    <div class="acts">${cur ? `<button class="btn" onclick="setEmoji('${id}','')"><i class="ti ti-mood-off"></i>Quitar emoji</button>` : ''}<span style="flex:1"></span><button class="btn" onclick="closeSheet()">Cerrar</button></div>
+    <p class="hint">El emoji reemplaza al ícono de carpeta en la lista de categorías.</p>`);
+}
+async function setEmoji(id, e) {
+  e = String(e || '').trim().slice(0, 8);
+  closeSheet();
+  const c = cat(id), prev = c.emoji;
+  if (e) c.emoji = e; else delete c.emoji;
+  render(); cacheLater();
+  try { await api('setCatEmoji', id, e); } catch (x) { if (prev) c.emoji = prev; else delete c.emoji; render(); toast('No se pudo guardar el emoji: ' + errMsg(x), 3500); }
+}
+/* Tamaño de letra: se guarda en este dispositivo (el celular y el PC pueden tener tamaños distintos) */
+const FS = [['1', 'Pequeña'], ['2', 'Normal'], ['3', 'Grande'], ['4', 'Muy grande']];
+function fsActual() { try { return localStorage.getItem('nt_fs') || '2'; } catch (e) { return '2'; } }
+function setFs(f) {
+  const h = document.documentElement; ['fs1', 'fs3', 'fs4'].forEach(k => h.classList.remove(k)); if (f !== '2') h.classList.add('fs' + f);
+  try { localStorage.setItem('nt_fs', f); } catch (e) {}
+  document.querySelectorAll('.fsr button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
 }
 async function setColor(id, k) {
   closeSheet();
@@ -1288,7 +1328,7 @@ function confirmar(title, text, ok) {
 }
 
 // ── inicio ──
-const VERSION = '2.1';
+const VERSION = '2.2';
 function vis() { S.notes = S.all.filter(n => !n.trashed && !n.archived); }
 function applyData(d) { S.cats = d.cats || []; S.all = d.notes || []; vis(); S.links = d.links || []; S.habits = d.habits || []; S.log = d.log || {}; }
 function openFromUrl() {
@@ -1411,7 +1451,8 @@ async function connect() {
 function settings() {
   const u = CFG.url ? CFG.url.replace(/^https:\/\/script\.google\.com\/macros\/s\//, '').slice(0, 10) + '…' : 'vista previa';
   const lz = (function () { try { return localStorage.getItem('nt_launch') || 'ninguna aún'; } catch (e) { return '—'; } })();
-  sheet(`<h3>Ajustes</h3><p>Conectado a la API <b>${esc(u)}</b> · versión ${VERSION}</p><p class="hint" style="word-break:break-all">Última apertura con datos: ${esc(decodeURIComponent(lz))}</p>
+  const fa = fsActual();
+  sheet(`<h3>Ajustes</h3><div class="sec" style="margin:4px 0 0">Tamaño de letra</div><div class="fsr">${FS.map(([f, t], i) => `<button data-f="${f}" class="${f === fa ? 'on' : ''}" onclick="setFs('${f}')"><span style="font-size:${15 + i * 3}px;font-weight:600">Aa</span><small>${t}</small></button>`).join('')}</div><p>Conectado a la API <b>${esc(u)}</b> · versión ${VERSION}</p><p class="hint" style="word-break:break-all">Última apertura con datos: ${esc(decodeURIComponent(lz))}</p>
     <button class="btn wide" onclick="closeSheet();go({v:'setup'})"><i class="ti ti-plug"></i>Cambiar URL o clave</button>
     <button class="btn wide" onclick="exportar()"><i class="ti ti-file-zip"></i>Exportar todo (respaldo .zip)</button>
     <button class="btn wide" onclick="closeSheet();location.reload()"><i class="ti ti-refresh"></i>Recargar la app</button>

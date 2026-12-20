@@ -1,7 +1,7 @@
 // Service worker de Notes: permite instalar la app y abrirla sin señal.
 // La página se pide primero a la red (así siempre llega la última versión) y, si no hay señal, se usa la copia guardada.
 // Íconos, estilos y fuentes se sirven desde la copia guardada. Los pedidos a la API nunca se guardan.
-const CACHE = 'notes-v9';
+const CACHE = 'notes-v10';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 const EXTRA = ['https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css'];
 
@@ -35,6 +35,7 @@ async function recibirCompartido(req) {
 
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
+  if (url.origin === location.origin && url.pathname.includes('/beta/')) return; // la versión de prueba no pasa por la caché
   if (req.method === 'POST' && url.origin === location.origin && url.pathname.endsWith('/compartir')) {
     e.respondWith(recibirCompartido(req).catch(() => Response.redirect('./?compartido=error', 303)));
     return;

@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notes</title>
+<meta name="theme-color" content="#7cb342">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--tx:#1f1e1c;--tx2:#5f5e5a;--tx3:#87857e;--bd:#e4e2dc;--bd2:#cfccc4;--ac:#1d64b8;--acbg:#e6f0fb;--warn:#a86a00;--dan:#c0392b;--danbg:#fdeeec;--ok:#2e7d32;--mark:#ffe17a}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1b1a;--card:#262624;--tx:#f1efe8;--tx2:#bdbbb2;--tx3:#8f8d86;--bd:#3a3936;--bd2:#4c4b47;--ac:#86b6ef;--acbg:#1f3550;--warn:#e3a94a;--dan:#f19388;--danbg:#4a2422;--ok:#82c785;--mark:#6e5c12}}
+*{box-sizing:border-box}
+html{font-size:19px}
+html.fs1{font-size:17px}html.fs3{font-size:22px}html.fs4{font-size:25px}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+#app{max-width:640px;margin:0 auto;padding:6px 12px 110px;min-height:100vh}
+#app.nv{display:flex;flex-direction:column;padding-bottom:0}
+.top{display:flex;align-items:center;gap:4px;min-height:46px;margin-bottom:4px}
+.top h1{font-size:1.4rem;font-weight:600;margin:0 4px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib{width:44px;height:44px;border:0;background:none;color:var(--tx2);font-size:1.6rem;display:flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer;flex:none;padding:0}
+.ib:active{background:var(--bd)}
+.ib.sm{width:38px;height:38px;font-size:1.2rem}
+.ib.on{color:var(--warn)}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd2);border-radius:14px;padding:0 4px 0 12px;height:48px;margin-bottom:4px;font-size:1.2rem;color:var(--tx3)}
+.search input{flex:1;border:0;outline:0;background:none;font-size:1rem;height:100%;min-width:0}
+.search input::-webkit-search-cancel-button{display:none}
+.sec{font-size:.8rem;color:var(--tx3);margin:12px 6px 2px}
+.row{display:flex;align-items:center;gap:8px;min-height:44px;padding:2px 6px;border-bottom:1px solid var(--bd);font-size:1rem;cursor:pointer}
+.row:active{background:var(--bd)}
+.row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .n{color:var(--tx3);font-size:.85rem;white-space:nowrap}
+.row.sel{background:var(--acbg);color:var(--ac);border-radius:10px}
+.row.acc{color:var(--ac);border-bottom:0}
+.row.sm{min-height:40px;font-size:.95rem}
+.ic{font-size:1.35rem;color:var(--tx2);flex:none}
+.acc .ic,.sel .ic{color:inherit}
+.tg{width:28px;height:38px;border:0;background:none;display:flex;align-items:center;justify-content:center;font-size:1.2rem;color:var(--tx3);flex:none;padding:0;margin-right:-6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 12px 8px 14px;margin-bottom:6px;cursor:pointer}
+.card.pin{border-color:var(--warn)}
+.card .ch{display:flex;gap:8px;align-items:flex-start}
+.card h4{margin:0;font-size:1.05rem;font-weight:600;flex:1;line-height:1.3}
+.card p{margin:2px 0 0;color:var(--tx2);font-size:.95rem;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.pinic{color:var(--warn);font-size:1.2rem}
+.meta{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:center;font-size:.8rem;color:var(--tx3);margin-top:4px}
+.path{color:var(--ac)}
+.rem{color:var(--tx2)}
+.dan{color:var(--dan)}
+.mut{color:var(--tx3);font-weight:400}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 1px}
+.empty{color:var(--tx3);text-align:center;padding:28px 10px;line-height:1.5}
+.crumb{font-size:.85rem;color:var(--ac);margin:-4px 8px 4px}
+.fab{position:fixed;right:18px;bottom:22px;width:66px;height:66px;border-radius:50%;border:0;background:#7cb342;color:#fff;font-size:2rem;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;z-index:10}
+.catsel{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 12px;border-radius:14px;border:1px solid var(--ac);background:var(--acbg);color:var(--ac);font-size:1rem;text-align:left;cursor:pointer}
+.catsel span{flex:1;min-width:0}
+.tin{width:100%;border:0;outline:0;background:none;font-size:1.35rem;font-weight:600;padding:10px 4px 2px}
+.txa{width:100%;border:0;outline:0;background:none;font-size:1.05rem;line-height:1.55;padding:4px 4px;resize:none;min-height:2.2em;overflow:hidden;display:block}
+.tin::placeholder,.txa::placeholder{color:var(--tx3)}
+.item{display:flex;align-items:flex-start;gap:2px;border-bottom:1px solid var(--bd)}
+.item .itx{flex:1;border:0;outline:0;background:none;font-size:1.05rem;line-height:1.35;padding:11px 0 9px;min-width:0;resize:none;overflow:hidden;display:block}
+.item.ok .itx{text-decoration:line-through;color:var(--tx3)}
+.ck{width:42px;height:44px;border:0;background:none;font-size:1.5rem;color:var(--tx2);padding:0;flex:none}
+.item.ok .ck{color:var(--ok)}
+.phs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.phs:empty{margin:0}
+.pt{width:96px;height:96px;border-radius:10px;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;color:var(--tx3);font-size:1.6rem;overflow:hidden;cursor:pointer}
+.pt img{width:100%;height:100%;object-fit:cover}
+.remrow{display:flex;align-items:center;gap:12px;border:1px solid var(--bd2);border-radius:14px;padding:6px 6px 6px 14px;margin:10px 0;font-size:1rem;cursor:pointer}
+.remrow>i{font-size:1.4rem;color:var(--dan)}
+.remrow>div{flex:1}
+.remrow .sub{font-size:.9rem;color:var(--tx2)}
+.remrow.past{border-color:var(--dan);background:var(--danbg)}
+.st{font-size:.8rem;color:var(--tx3);display:flex;align-items:center;gap:4px}
+.st.ok{color:var(--ok)}.st.err{color:var(--dan)}
+.tbar{position:sticky;bottom:0;margin:auto -12px 0;background:var(--card);border-top:1px solid var(--bd);padding:0 0 calc(4px + env(safe-area-inset-bottom));z-index:10}
+.tbar .tools{display:flex;justify-content:space-around;padding-top:4px;max-width:640px;margin:0 auto}
+.tbar .ib{font-size:1.75rem;width:64px;height:50px}
+.shr{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--bd);padding:2px 10px;max-width:640px;margin:0 auto}
+.shr .lb{flex:1;font-size:.9rem;color:var(--tx2);display:flex;align-items:center;gap:6px}
+.shr .ib{font-size:1.6rem;width:52px;height:44px}
+.wa{color:#1d9e75!important}.ml{color:var(--ac)!important}
+.sw{display:flex;flex-wrap:wrap;gap:14px;padding:4px 4px 8px}
+.sw button{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;padding:0}
+.sw button.on{outline:3px solid var(--tx);outline-offset:3px}
+.fv{position:relative;width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.95rem;flex:none;overflow:hidden}
+.fv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:5px;background:var(--card)}
+a.row{color:inherit;text-decoration:none}
+.chp{display:flex;gap:6px;margin:6px 2px}
+.chp button{height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--bd2);background:var(--card);font-size:.9rem;cursor:pointer}
+.chp button.on{background:var(--acbg);color:var(--ac);border-color:var(--ac)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.kp div{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font-size:.78rem;color:var(--tx3)}
+.kp b{display:block;font-size:1.3rem;color:var(--tx)}
+.bar{padding:5px 6px;cursor:pointer;border-radius:8px}
+.bar:active{background:var(--bd)}
+.bar .l{display:flex;justify-content:space-between;gap:8px;font-size:.95rem}
+.bar .l span:last-child{color:var(--tx3);font-size:.82rem;white-space:nowrap}
+.bar .b{height:7px;border-radius:4px;background:var(--bd);margin-top:3px}
+.bar .b i{display:block;height:100%;border-radius:4px}
+.card.selc{border-color:var(--ac);background:var(--acbg)}
+.card .ckb{font-size:1.4rem;color:var(--tx3);margin:-2px 0 0 -2px}
+.card.selc .ckb{color:var(--ac)}
+.selbar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);z-index:20;padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
+.selbar>div{display:flex;align-items:center;gap:2px;max-width:640px;margin:0 auto}
+.selbar .lb{flex:1;font-size:1rem;font-weight:600;padding-left:4px}
+.selbar .ib{font-size:1.6rem}
+.icom{display:block;width:calc(100% - 42px);margin:-4px 0 6px 42px;border:0;border-left:3px solid var(--bd2);outline:0;background:none;resize:none;overflow:hidden;font-size:.95rem;line-height:1.4;color:var(--tx2);padding:3px 8px;min-height:1.9em}
+.icom:focus{background:var(--card);border-radius:0}
+.addc{margin:-8px 0 4px 42px;font-size:.82rem;color:var(--ac);background:none;border:0;padding:4px 0;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+.words{display:flex;flex-wrap:wrap;gap:6px;padding:2px 4px}
+.words span{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:3px 10px;font-size:.85rem}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sh{background:var(--card);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sh h3{margin:0 4px 12px;font-size:1.2rem;font-weight:600}
+.sh p{margin:0 4px 12px;line-height:1.5;color:var(--tx2)}
+.inp{width:100%;height:54px;border:1px solid var(--bd2);border-radius:12px;background:var(--bg);padding:0 12px;font-size:1.05rem;outline:0}
+.inp:focus{border-color:var(--ac)}
+.dh{display:flex;align-items:center;gap:4px;margin:0 0 6px}
+.dh .dt{flex:1;text-align:center;line-height:1.25}
+.dh .dt b{display:block;font-size:1.2rem}
+.dh .dt span{font-size:.85rem;color:var(--tx3)}
+.hb{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.hb.ok{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.hb .hr{display:flex;align-items:center;gap:10px}
+.hk{width:54px;height:54px;border-radius:14px;border:2px solid var(--bd2);background:none;font-size:2rem;color:var(--card);display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;padding:0}
+.hb.ok .hk{background:var(--ok);border-color:var(--ok)}
+.hb .hn{flex:1;min-width:0}
+.hb .hn b{display:block;font-size:1.1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb .hn span{font-size:.85rem;color:var(--tx3)}
+.hv{width:108px;height:50px;border:1px solid var(--bd2);border-radius:12px;background:var(--bg);text-align:right;padding:0 10px;font-size:1.2rem;outline:0}
+.hv:focus{border-color:var(--ac)}
+.hp{height:8px;border-radius:4px;background:var(--bd);margin-top:8px;overflow:hidden}
+.hp i{display:block;height:100%;background:var(--ok)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:2px 0 10px}
+.wk div{text-align:center;font-size:.8rem;color:var(--tx3);padding:4px 0;border-radius:10px;cursor:pointer}
+.wk div.cur{background:var(--acbg);color:var(--ac)}
+.wk i{display:block;font-size:1.55rem}
+.wk .f{color:var(--ok)}
+.btn.ok{background:var(--ok);color:var(--card);border-color:var(--ok)}
+.lbl{display:block;font-size:.85rem;color:var(--tx3);margin:14px 4px 6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.acts{display:flex;gap:8px;margin-top:16px;align-items:center}
+.btn{height:52px;padding:0 18px;border-radius:12px;border:1px solid var(--bd2);background:var(--card);font-size:1rem;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+.btn.dan{color:var(--dan);border-color:var(--dan)}
+.btn.wide{width:100%;justify-content:flex-start;margin-bottom:8px}
+.hint{font-size:.85rem!important;color:var(--tx3)!important;margin-top:12px!important}
+.photo-big{width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:#000}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#2b2a28;color:#fff;padding:12px 18px;border-radius:12px;font-size:.95rem;max-width:90vw;z-index:80;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
+#toast.on{opacity:1}
+.load{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--tx3);padding:60px 0}
+.spin{animation:sp 1s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* ── etapa 1: etiquetas, filtros, enlaces, plantillas, arrastrar, cuadrícula ── */
+.chp.wr{flex-wrap:wrap}
+.chp.sc{overflow-x:auto;scrollbar-width:none;margin:2px 0 4px}.chp.sc::-webkit-scrollbar{display:none}
+.chp.sc button{flex:none;display:inline-flex;align-items:center;gap:5px}
+.tgc{color:var(--ac);font-weight:500}
+.chp button.tgb{color:var(--ac)}
+.lkbox{margin:10px 0 4px;border-top:1px dashed var(--bd2);padding-top:6px}
+.lkbox .lh{font-size:.8rem;color:var(--tx3);margin:4px 4px 2px}
+.lkbox .chp{flex-wrap:wrap}
+.lkbox .chp button{display:inline-flex;align-items:center;gap:6px}
+.lkbox .chp button.nx{border-style:dashed;color:var(--tx3)}
+.tplbar{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;margin:8px 0 0;padding-bottom:2px}
+.tplbar::-webkit-scrollbar{display:none}
+.tplbar .lb{font-size:.82rem;color:var(--tx3);flex:none;display:flex;align-items:center;gap:4px}
+.tplbar button{flex:none;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--ok);background:none;color:var(--ok);font-size:.88rem;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.iw{position:relative;background:var(--bg)}
+.iw.drag{z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18);border-radius:10px;background:var(--card);opacity:.97}
+.dg{width:26px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--tx3);font-size:1.15rem;flex:none;touch-action:none;cursor:grab;margin-left:-6px}
+.okh{font-size:.8rem;color:var(--tx3);margin:10px 4px 0;display:flex;align-items:center;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-items:start}
+.grid .card{margin:0;min-height:96px;display:flex;flex-direction:column}
+.grid .card p{-webkit-line-clamp:6}
+.grid .card .meta .path{display:none}
+/* ── etapa 2: papelera, archivo, sub-ítems, escanear ── */
+.iw.l1{margin-left:26px}.iw.l2{margin-left:52px}.iw.l3{margin-left:78px}
+.iw.l1 .item,.iw.l2 .item,.iw.l3 .item{border-bottom-style:dashed}
+.trrow{display:flex;gap:8px;margin:2px 0 10px}
+.trrow .btn{flex:1;justify-content:center;height:46px}
+.badge{font-size:.75rem;padding:1px 7px;border-radius:8px;background:var(--bd);color:var(--tx2)}
+.scanv{display:flex;flex-direction:column;align-items:center;gap:10px}
+.scanv canvas{max-width:100%;max-height:52vh;border-radius:10px;border:1px solid var(--bd2);touch-action:none}
+/* tamaño de letra y emojis de categoría */
+.emo{font-size:1.3rem;line-height:1;width:1.35rem;text-align:center;font-style:normal}
+.fsr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 14px}
+.fsr button{height:64px;border-radius:12px;border:1px solid var(--bd2);background:var(--card);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--tx)}
+.fsr button.on{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.fsr button small{font-size:11px;color:var(--tx3)}
+.emg{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin:8px 0}
+.emg button{height:48px;font-size:26px;border-radius:10px;border:1px solid var(--bd);background:var(--card);cursor:pointer}
+.emg button.on{border:2px solid var(--ok)}
+.emin{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.emin input{flex:1;min-width:0;height:48px;font-size:24px;border:1px solid var(--bd2);border-radius:10px;padding:0 12px;background:var(--card);color:var(--tx)}
+
+#app.hn{padding-bottom:150px}
+#app.hn .fab{bottom:92px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:center;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+.bnav div{display:flex;max-width:640px;width:100%}
+.bnav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;font-size:.72rem;color:var(--tx3);cursor:pointer;position:relative}
+.bnav button i{font-size:1.6rem;padding:1px 16px;border-radius:14px}
+.bnav button.on{color:var(--ok);font-weight:600}
+.bnav button.on i{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.bnav .bd{position:absolute;top:0;left:calc(50% + 8px);background:var(--dan);color:#fff;font-size:.66rem;font-weight:600;min-width:19px;height:19px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 2px}
+.tiles button{border:0;border-radius:14px;padding:8px 4px;text-align:center;cursor:pointer;font-size:.76rem;line-height:1.25}
+.tiles b{display:block;font-size:1.45rem;font-weight:600}
+.t1{background:color-mix(in srgb,#7cb342 20%,var(--card));color:var(--ok)}
+.t2{background:color-mix(in srgb,#e3a94a 22%,var(--card));color:var(--warn)}
+.t3{background:color-mix(in srgb,#378add 18%,var(--card));color:var(--ac)}
+.lk{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 4px 8px 8px;margin-bottom:8px}
+.lk .th{width:78px;height:58px;border-radius:10px;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:1.7rem;position:relative;cursor:pointer}
+.lk .th img{width:100%;height:100%;object-fit:cover}
+.lk .th img.fi{position:absolute;right:4px;bottom:4px;width:22px;height:22px;object-fit:contain;background:var(--card);border-radius:5px;padding:2px}
+.lk .bx{flex:1;min-width:0;cursor:pointer}
+.lk h4{margin:0;font-size:1rem;font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.lk .mt{font-size:.8rem;color:var(--tx3);margin-top:3px}
+.lk .old{color:var(--warn)}
+.seg{display:flex;background:var(--bd);border-radius:12px;padding:3px;margin:2px 0 8px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;height:40px;font-size:.92rem;color:var(--tx2);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--tx);font-weight:600}
+.hm{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 8px}
+.hm span{aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--tx2)}
+.hm .wd{aspect-ratio:auto;color:var(--tx3)}
+.pg{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.pg .hd{display:flex;align-items:baseline;gap:8px}
+.pg .hd b{flex:1;font-size:1.05rem}
+.pg .hd span{font-size:.8rem;color:var(--tx3)}
+.pg svg{display:block;width:100%;height:64px;margin-top:6px}
+.pg .rc{display:flex;gap:6px 16px;font-size:.82rem;color:var(--tx2);margin-top:6px;flex-wrap:wrap}
+.pg .rc i{color:var(--warn)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<script>
+try { const f = localStorage.getItem('nt_fs'); if (f && f !== '2') document.documentElement.classList.add('fs' + f); } catch (e) {}
+</script>
+<script>
+const $ = s => document.querySelector(s);
+const S = { sel: null, cats: [], notes: [], links: [], habits: [], log: {}, day: null, lnkEdit: false, statsCat: null, statsDays: 90, url: '', view: { v: 'home' }, stack: [], q: '', open: {}, photo: {}, edit: null, lastCat: null, uploading: 0, f: '', grid: false, all: [] };
+try { S.grid = localStorage.getItem('nt_grid') === '1'; S.open = JSON.parse(localStorage.getItem('bn_open') || '{}'); S.lastCat = localStorage.getItem('bn_last') || null; } catch (e) {}
+function remember() { try { localStorage.setItem('bn_open', JSON.stringify(S.open)); if (S.lastCat) localStorage.setItem('bn_last', S.lastCat); } catch (e) {} }
+
+// ── servidor ──
+const CFG = { url: '', key: '' };
+try { CFG.url = localStorage.getItem('nt_url') || ''; CFG.key = localStorage.getItem('nt_key') || ''; } catch (e) {}
+// Notas + libreta diaria en paralelo; si la API aún no tiene la libreta, la app sigue funcionando igual.
+function loadAll() { return Promise.all([api('getData'), api('getLibreta').catch(() => null)]).then(([d, l]) => Object.assign({}, d, l || {})); }
+async function api(fn, ...args) {
+  if (window.__mockApi) return window.__mockApi(fn, args);
+  if (!CFG.url || !CFG.key) throw new Error('Falta configurar la conexión');
+  let r, d;
+  try {
+    r = await fetch(CFG.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: CFG.key, fn, args }) });
+  } catch (e) { throw new Error('Sin conexión'); }
+  try { d = await r.json(); } catch (e) { throw new Error('Respuesta no válida del servidor (' + r.status + ')'); }
+  if (!d.ok) throw new Error(d.error || 'Error del servidor');
+  return d.data;
+}
+// Copia local de los datos para abrir rápido y ver las notas sin señal.
+let cacheT = null;
+function cacheLater() {
+  clearTimeout(cacheT);
+  cacheT = setTimeout(() => { try { localStorage.setItem('nt_cache', JSON.stringify({ cats: S.cats, notes: S.all, links: S.links, habits: S.habits, log: S.log, at: Date.now() })); } catch (e) {} }, 800);
+}
+function errMsg(e) { return (e && e.message ? e.message : String(e)).replace(/^(Exception|Error):\s{0,9}/, ''); }
+
+// ── utilidades ──
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+const normC = c => c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const norm = s => normC(String(s || ''));
+function toast(m, ms) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), ms || 2600); }
+
+const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const DIA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const p2 = x => String(x).padStart(2, '0');
+const hm = d => p2(d.getHours()) + ':' + p2(d.getMinutes());
+const dayDiff = (a, b) => Math.round((new Date(a.getFullYear(), a.getMonth(), a.getDate()) - new Date(b.getFullYear(), b.getMonth(), b.getDate())) / 864e5);
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso), n = new Date(), k = dayDiff(n, d);
+  if (k === 0) return 'Hoy ' + hm(d);
+  if (k === 1) return 'Ayer ' + hm(d);
+  return d.getDate() + ' ' + MES[d.getMonth()] + (d.getFullYear() !== n.getFullYear() ? ' ' + d.getFullYear() : '');
+}
+function fmtRem(iso) {
+  const d = new Date(iso), k = dayDiff(d, new Date());
+  const s = k === 0 ? 'Hoy' : k === 1 ? 'Mañana' : k === -1 ? 'Ayer' : DIA[d.getDay()] + ' ' + d.getDate() + ' ' + MES[d.getMonth()];
+  return s + ' · ' + hm(d);
+}
+
+// ── categorías ──
+const cat = id => S.cats.find(c => c.id === id);
+const kids = pid => S.cats.filter(c => (c.parent || null) === (pid || null)).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+function path(id) { const p = []; let c = cat(id), g = 0; while (c && g++ < 30) { p.unshift(c.name); c = cat(c.parent); } return p.join(' › ') || 'Sin categoría'; }
+function desc(id) { const out = [id]; kids(id).forEach(k => out.push(...desc(k.id))); return out; }
+function countDeep(id) { const ids = desc(id); return S.notes.filter(n => ids.includes(n.cat)).length; }
+const COLORS = ['#378add', '#1d9e75', '#639922', '#ba7517', '#d85a30', '#e24b4a', '#7f77dd', '#d4537e', '#888780'];
+function catColor(id) { let c = cat(id), g = 0; while (c && g++ < 30) { if (c.color) return c.color; c = cat(c.parent); } return ''; }
+const fic = id => { const c = cat(id); if (c && c.emoji) return `<i class="ic emo">${esc(c.emoji)}</i>`; const k = catColor(id); return `<i class="ti ti-folder ic"${k ? ` style="color:${k}"` : ''}></i>`; };
+const sortNotes = a => a.slice().sort((x, y) => (y.pinned - x.pinned) || String(y.updated).localeCompare(String(x.updated)));
+
+// ── búsqueda ──
+const terms = q => norm(q).split(/\s+/).filter(Boolean);
+const noteText = n => [n.title, n.text, (n.items || []).map(i => i.t + (i.c ? '\n' + i.c : '')).join('\n')].join('\n');
+function matches(n, ts) { const h = norm(noteText(n) + '\n' + path(n.cat) + '\n' + noteText(n).split('\n').map(l => (parseTag(l) || {}).tag || '').join(' ')); return ts.every(t => h.includes(t)); }
+function hl(text, ts) {
+  text = String(text || '');
+  if (!ts || !ts.length) return esc(text);
+  let nm = ''; const map = [];
+  for (let i = 0; i < text.length; i++) { const c = normC(text[i]); for (let k = 0; k < c.length; k++) { nm += c[k]; map.push(i); } }
+  const mk = new Array(text.length).fill(false);
+  ts.forEach(t => { let p = nm.indexOf(t); while (p >= 0) { for (let k = p; k < p + t.length; k++) mk[map[k]] = true; p = nm.indexOf(t, p + t.length); } });
+  let out = '', on = false;
+  for (let i = 0; i < text.length; i++) {
+    if (mk[i] && !on) { out += '<mark>'; on = true; }
+    if (!mk[i] && on) { out += '</mark>'; on = false; }
+    out += esc(text[i]);
+  }
+  return out + (on ? '</mark>' : '');
+}
+function snippet(n, ts) {
+  const body = [n.text, (n.items || []).map(i => (i.ok ? '✓ ' : '• ') + i.t).join('  ')].filter(Boolean).join('  ').replace(/\s+/g, ' ').trim();
+  if (!ts || !ts.length) return body.slice(0, 160);
+  const nb = norm(body); let p = -1;
+  for (const t of ts) { p = nb.indexOf(t); if (p >= 0) break; }
+  if (p < 0) return body.slice(0, 160);
+  const s = Math.max(0, p - 40);
+  return (s > 0 ? '…' : '') + body.slice(s, s + 160);
+}
+
+// ── etiquetas #hashtag ──
+const HASH_RE = /(^|[\s(\[,;])#((?=[\p{L}\p{N}_-]*\p{L})[\p{L}\p{N}_-]{2,30})/gu;
+function tagsOf(n) { const out = new Set(); let m; const t = noteText(n); HASH_RE.lastIndex = 0; while ((m = HASH_RE.exec(t))) out.add(m[2].toLowerCase()); return [...out]; }
+function allTags() { const c = {}; S.notes.forEach(n => { if (!isTpl(n)) tagsOf(n).forEach(t => { c[t] = (c[t] || 0) + 1; }); }); return Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b, 'es')).map(t => [t, c[t]]); }
+function tagGo(t) { S.q = '#' + t; S.f = ''; if (S.view.v !== 'home') { S.stack = []; S.view = { v: 'home' }; } render(); window.scrollTo(0, 0); }
+
+// ── filtros de búsqueda ──
+const FILTROS = [['fotos', 'photo', 'Con fotos'], ['rem', 'bell', 'Con recordatorio'], ['pend', 'list-check', 'Listas pendientes'], ['semana', 'calendar-week', 'Editadas esta semana']];
+function pasaFiltro(n) {
+  if (S.f === 'fotos') return (n.photos || []).length > 0;
+  if (S.f === 'rem') return !!n.reminder;
+  if (S.f === 'pend') return (n.items || []).some(i => !i.ok && String(i.t || '').trim());
+  if (S.f === 'semana') return Date.now() - new Date(n.updated || n.created || 0) < 7 * 864e5;
+  return true;
+}
+function setF(f) { S.f = S.f === f ? '' : f; $('#hb').innerHTML = homeBody(); $('#fch').innerHTML = filtrosHtml(); }
+function filtrosHtml() { return FILTROS.map(([k, ic, t]) => `<button class="${S.f === k ? 'on' : ''}" onclick="setF('${k}')"><i class="ti ti-${ic}"></i>${t}</button>`).join(''); }
+
+// ── enlaces entre notas [[Título]] ──
+const LINK_RE = /\[\[([^\]\n]{1,120})\]\]/g;
+function linksIn(n) { const out = []; let m; const t = noteText(n); LINK_RE.lastIndex = 0; while ((m = LINK_RE.exec(t))) { const k = m[1].trim(); if (k && !out.some(x => norm(x) === norm(k))) out.push(k); } return out; }
+function byTitle(t) { const k = norm(t).trim(); return S.notes.find(n => norm(n.title).trim() === k); }
+function backlinks(n) { const k = norm(n.title).trim(); if (!k) return []; return S.notes.filter(x => x.id !== n.id && linksIn(x).some(t => norm(t).trim() === k)); }
+function linksHtml() {
+  const n = S.edit; if (!n) return '';
+  const out = linksIn(n), back = backlinks(n);
+  if (!out.length && !back.length) return '';
+  return '<div class="lkbox">' +
+    (out.length ? '<div class="lh">Enlaces en esta nota</div><div class="chp">' + out.map(t => { const d = byTitle(t); return d && d.id !== n.id ? `<button onclick="openLinked('${d.id}')"><i class="ti ti-file-text"></i>${esc(t)}</button>` : d ? '' : `<button class="nx" onclick="createLinked(this.dataset.t)" data-t="${esc(t)}"><i class="ti ti-plus"></i>${esc(t)}</button>`; }).join('') + '</div>' : '') +
+    (back.length ? '<div class="lh">Mencionada en</div><div class="chp">' + back.map(d => `<button onclick="openLinked('${d.id}')"><i class="ti ti-arrow-back-up"></i>${esc(d.title || 'Sin título')}</button>`).join('') + '</div>' : '') + '</div>';
+}
+let lkT = null;
+function rLinks() { const e = $('#lk'); if (e) e.innerHTML = linksHtml(); }
+function openLinked(id) { if (S.edit) { S.view.id = S.edit.id; leaveNote(); } openNote(id); }
+function createLinked(t) {
+  const c = S.edit ? S.edit.cat : null;
+  if (S.edit) { S.view.id = S.edit.id; leaveNote(); }
+  newNote(c); S.edit.title = t; render(); changed(); toast('Nota nueva enlazada: ' + t);
+}
+
+// ── plantillas (las notas de la categoría "Plantillas") ──
+function tplCat() { return S.cats.find(c => norm(c.name).trim() === 'plantillas'); }
+function isTpl(n) { const c = tplCat(); return !!c && n.cat === c.id; }
+function tpls() { const c = tplCat(); return c ? S.notes.filter(n => n.cat === c.id).sort((a, b) => String(a.title).localeCompare(String(b.title), 'es')) : []; }
+function tplHtml() {
+  const n = S.edit; if (!n || !n._nueva || !isEmpty(n) || isTpl(n)) return '';
+  const t = tpls();
+  return '<div class="tplbar" id="tplb"><span class="lb"><i class="ti ti-template"></i>Plantilla:</span>' +
+    (t.length ? t.map(x => `<button onclick="useTpl('${x.id}')">${esc(x.title || 'Sin título')}</button>`).join('') : '<button onclick="seedTpls()"><i class="ti ti-plus"></i>Crear plantillas de ejemplo</button>') + '</div>';
+}
+function useTpl(id) {
+  const t = S.notes.find(x => x.id === id); if (!t || !S.edit) return;
+  S.edit.title = t.title || ''; S.edit.text = t.text || '';
+  S.edit.items = (t.items || []).map(i => ({ t: i.t, ok: false }));
+  delete S.edit._nueva; render(); changed();
+  setTimeout(() => { const x = $('#ti'); if (x) { x.focus(); x.select(); } }, 60);
+  toast('Plantilla aplicada · cambia el título y completa');
+}
+const TPL_EJ = [
+  { title: 'Configuración de equipo', text: 'TAG: \nMarca / modelo: \nUbicación: \nAlimentación: \n\nParámetros:\n\n#configuracion', items: [{ t: 'Foto de placa', ok: false }, { t: 'Respaldo de parámetros', ok: false }, { t: 'Posición de DIP / jumpers', ok: false }] },
+  { title: 'Falla / intervención', text: 'TAG: \nFecha: \nOT: \nSíntoma: \nCausa: \nAcción realizada: \nRepuestos: \nPendiente: \n\n#falla', items: [] },
+  { title: 'Lista de terreno', text: 'Área: \n#terreno', items: [{ t: 'Permiso de trabajo', ok: false }, { t: 'Bloqueo / LOTO', ok: false }, { t: 'Herramientas y repuestos', ok: false }, { t: 'Prueba final y entrega', ok: false }] }
+];
+async function seedTpls() {
+  if (!(await confirmar('¿Crear plantillas de ejemplo?', 'Se crea la categoría "Plantillas" con 3 ejemplos: Configuración de equipo, Falla / intervención y Lista de terreno. Después puedes editarlas o agregar las tuyas: toda nota que pongas en "Plantillas" aparece aquí.', 'Crear'))) return;
+  try {
+    let c = tplCat();
+    if (!c) { c = await api('createCat', 'Plantillas', null); S.cats.push(c); }
+    for (const t of TPL_EJ) { const n = await api('saveNote', { id: uid(), title: t.title, text: t.text, items: t.items, cat: c.id, pinned: false, photos: [], reminder: null }); upsert(n); }
+    const e = $('#tplb'); if (e) e.outerHTML = tplHtml();
+    toast('Plantillas creadas');
+  } catch (e) { toast('No se pudieron crear: ' + errMsg(e), 4000); }
+}
+
+// ── cuadrícula ──
+function toggleGrid() { S.grid = !S.grid; try { localStorage.setItem('nt_grid', S.grid ? '1' : '0'); } catch (e) {} keepScroll(render); }
+const gridBtn = () => `<button class="ib" onclick="toggleGrid()" aria-label="${S.grid ? 'Ver como lista' : 'Ver en cuadrícula'}"><i class="ti ti-${S.grid ? 'list' : 'layout-grid'}"></i></button>`;
+const lista = (ns, o) => `<div class="${S.grid ? 'grid' : ''}">${ns.map(n => card(n, o)).join('')}</div>`;
+
+// ── navegación ──
+function go(v) { S.sel = null; S.stack.push(S.view); S.view = v; try { history.pushState({ d: S.stack.length }, ''); } catch (e) {} render(); window.scrollTo(0, 0); }
+function back() {
+  if (S.sel) { S.sel = null; return render(); }
+  if (S.view.v === 'note') leaveNote();
+  S.view = S.stack.pop() || { v: 'home' };
+  if (S.view.v === 'note') {
+    const n = S.all.find(x => x.id === S.view.id);
+    if (!n) { S.view = S.stack.pop() || { v: 'home' }; return render(); }
+    S.edit = JSON.parse(JSON.stringify(n)); render(); loadPhotos(); return;
+  }
+  render();
+}
+function render() {
+  const v = S.view.v;
+  if (v !== 'setup' && S.cats.length) cacheLater();
+  $('#app').classList.toggle('nv', v === 'note');
+  $('#app').innerHTML = v === 'cat' ? vCat() : v === 'note' ? vNote() : v === 'rem' ? vRem() : v === 'all' ? vAll() : v === 'arch' ? vArch() : v === 'trash' ? vTrash() : v === 'links' ? vLinks() : v === 'pv' ? vPv() : v === 'prog' ? vProg() : v === 'stats' ? vStats() : v === 'diario' ? vDiario() : v === 'habits' ? vHabits() : v === 'setup' ? vSetup() : vHome();
+  if (v === 'note') { grow($('#tx')); document.querySelectorAll('#items .icom, #items .itx').forEach(grow); status(); }
+  const hn = !!TABOF[v] && !S.sel; $('#app').classList.toggle('hn', hn); if (hn) $('#app').insertAdjacentHTML('beforeend', bnav());
+  if (S.sel && v !== 'note') { $('#app').insertAdjacentHTML('beforeend', selBar()); document.querySelectorAll('#app .fab').forEach(f => f.remove()); }
+}
+
+// ── tarjetas ──
+function card(n, o) {
+  o = o || {};
+  const ts = o.ts || [], ph = (n.photos || []).length, r = n.reminder, past = r && new Date(r) < new Date(), s = snippet(n, ts);
+  const k = catColor(n.cat);
+  const sel = S.sel && S.sel.has(n.id), tg = tagsOf(n).slice(0, 3);
+  const est = k ? (S.grid ? `background:color-mix(in srgb,${k} 13%,var(--card));border-color:color-mix(in srgb,${k} 35%,var(--bd))` : `box-shadow:inset 4px 0 0 ${k}`) : '';
+  return `<div class="card${n.pinned ? ' pin' : ''}${sel ? ' selc' : ''}"${est ? ` style="${est}"` : ''} onclick="cardTap('${n.id}')" oncontextmenu="event.preventDefault();selStart('${n.id}')">
+    <div class="ch">${S.sel ? `<i class="ti ti-${sel ? 'square-check' : 'square'} ckb"></i>` : ''}<h4>${n.title ? hl(n.title, ts) : '<span class="mut">Sin título</span>'}</h4>${n.pinned ? '<i class="ti ti-pin pinic"></i>' : ''}</div>
+    ${s ? `<p>${hl(s, ts)}</p>` : ''}
+    <div class="meta"><span>${fmtDate(n.updated)}</span>
+      ${r ? `<span class="${past ? 'dan' : 'rem'}"><i class="ti ti-bell"></i> ${fmtRem(r)}</span>` : ''}
+      ${ph ? `<span><i class="ti ti-photo"></i> ${ph}</span>` : ''}
+      ${tg.map(t => `<span class="tgc">#${esc(t)}</span>`).join('')}
+      ${o.path ? `<span class="path">${esc(path(n.cat))}</span>` : ''}</div></div>`;
+}
+
+// ── inicio ──
+function vHome() {
+  return `<div class="top"><h1>Notes <small style="font-size:.6em;color:var(--warn);font-weight:600">PRUEBA</small></h1><button class="ib" onclick="reload()" aria-label="Actualizar"><i class="ti ti-refresh"></i></button><button class="ib" onclick="settings()" aria-label="Ajustes"><i class="ti ti-settings"></i></button></div>
+  <div class="search"><i class="ti ti-search"></i><input id="q" type="search" placeholder="Buscar en todas las notas" value="${esc(S.q)}" oninput="onQ(this.value)" autocomplete="off">
+  <button class="ib sm" id="qx" onclick="clearQ()" style="${S.q ? '' : 'display:none'}" aria-label="Borrar búsqueda"><i class="ti ti-x"></i></button></div>
+  <div class="chp sc" id="fch">${filtrosHtml()}</div>
+  <div id="hb">${homeBody()}</div>
+  <button class="fab" onclick="newNote()" aria-label="Nueva nota"><i class="ti ti-plus"></i></button>`;
+}
+function onQ(v) { S.q = v; $('#hb').innerHTML = homeBody(); $('#qx').style.display = v ? '' : 'none'; }
+function clearQ() { S.q = ''; S.f = ''; render(); }
+function homeBody() {
+  const ts = terms(S.q);
+  if (ts.length || S.f) {
+    const r = sortNotes(S.notes.filter(n => !isTpl(n) && pasaFiltro(n) && (!ts.length || matches(n, ts)))), nc = new Set(r.map(n => n.cat)).size;
+    const fl = S.f ? FILTROS.find(x => x[0] === S.f)[2].toLowerCase() : '';
+    return `<div class="sec" style="display:flex;align-items:center"><span style="flex:1">${r.length} resultado${r.length === 1 ? '' : 's'}${fl ? ' · ' + fl : ''}${r.length ? ` en ${nc} categoría${nc === 1 ? '' : 's'}` : ''}</span>${gridBtn()}</div>` +
+      (r.length ? lista(r, { ts, path: true }) : '<div class="empty">No hay notas que cumplan esto.</div>');
+  }
+  const tgs = allTags();
+  const pins = sortNotes(S.notes.filter(n => n.pinned));
+  const [hc, ht] = dayScore(today()), remHoy = S.notes.filter(n => n.reminder && dkey(new Date(n.reminder)) === today()).length, npv = pvCount();
+  const tiles = `<div class="tiles"><button class="t1" onclick="navTab('pv')"><b>${npv}</b>para ver</button><button class="t2" onclick="navTab('rem')"><b>${remHoy}</b>recordatorio${remHoy === 1 ? '' : 's'} hoy</button><button class="t3" onclick="navTab('diario')"><b>${ht ? hc + '/' + ht : '—'}</b>ejercicios hoy</button></div>`;
+  const upN = S.notes.filter(n => n.reminder && new Date(n.reminder) >= new Date()).length;
+  return tiles + (pins.length ? '<div class="sec">Fijadas</div>' + pins.map(n => card(n, { path: true })).join('') : '') +
+    `<div class="sec">Ver</div>
+    <div class="row" onclick="go({v:'rem'})"><i class="ti ti-bell ic dan"></i><span class="nm">Recordatorios</span><span class="n">${upN} próximo${upN === 1 ? '' : 's'}</span></div>
+    <div class="row" onclick="go({v:'links'})"><i class="ti ti-link ic" style="color:#378add"></i><span class="nm">Enlaces</span><span class="n">${S.links.length}</span></div>
+    <div class="row" onclick="openStats()"><i class="ti ti-chart-bar ic" style="color:#1d9e75"></i><span class="nm">Estadísticas</span><span class="n">por TAG</span></div>
+    <div class="row" onclick="openDiario()"><i class="ti ti-barbell ic" style="color:var(--ok)"></i><span class="nm">Ejercicios</span><span class="n">${(([c, t]) => t ? `${c} de ${t} hoy` : 'nuevo')(dayScore(today()))}</span></div>
+    <div class="row" onclick="go({v:'all'})"><i class="ti ti-notes ic"></i><span class="nm">Todas las notas</span><span class="n">${S.notes.length}</span></div>
+    ${(([a, t]) => (a ? `<div class="row" onclick="go({v:'arch'})"><i class="ti ti-archive ic"></i><span class="nm">Archivo</span><span class="n">${a}</span></div>` : '') + (t ? `<div class="row" onclick="go({v:'trash'})"><i class="ti ti-trash ic"></i><span class="nm">Papelera</span><span class="n">${t}</span></div>` : ''))([S.all.filter(n => n.archived && !n.trashed).length, S.all.filter(n => n.trashed).length])}
+    ${tgs.length ? '<div class="sec">Etiquetas</div><div class="chp wr">' + tgs.slice(0, 24).map(([t, c]) => `<button class="tgb" onclick="tagGo('${esc(t)}')">#${esc(t)} <span class="mut">${c}</span></button>`).join('') + '</div>' : ''}
+    <div class="sec">Categorías</div>${tree(null, 0)}
+    <div class="row acc" onclick="newCat(null)"><i class="ti ti-folder-plus ic"></i><span class="nm">Nueva categoría</span></div>`;
+}
+function tree(pid, l) {
+  return kids(pid).map(c => {
+    const k = kids(c.id).length, op = S.open[c.id];
+    return `<div class="row" style="padding-left:${4 + l * 20}px" onclick="go({v:'cat',id:'${c.id}'})">
+      ${k ? `<button class="tg" onclick="event.stopPropagation();toggle('${c.id}')" aria-label="Expandir"><i class="ti ti-chevron-${op ? 'down' : 'right'}"></i></button>` : '<span class="tg"></span>'}
+      ${fic(c.id)}<span class="nm">${esc(c.name)}</span><span class="n">${countDeep(c.id)}</span></div>${k && op ? tree(c.id, l + 1) : ''}`;
+  }).join('');
+}
+function toggle(id) { S.open[id] = !S.open[id]; remember(); $('#hb').innerHTML = homeBody(); }
+function reload() {
+  flush();
+  loadAll().then(d => { applyData(d); render(); toast('Actualizado'); }).catch(e => toast('No se pudo actualizar: ' + errMsg(e)));
+}
+
+// ── libreta diaria ──
+const dkey = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+const today = () => dkey(new Date());
+const kDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const x = kDate(k); x.setDate(x.getDate() + n); return dkey(x); };
+const habSort = (a, b) => (a.order || 0) - (b.order || 0) || a.name.localeCompare(b.name, 'es');
+function dayHabits(k) { const L = S.log[k] || {}; return S.habits.filter(h => h.active !== false || L[h.id]).sort(habSort); }
+function entry(k, h) { const e = (S.log[k] || {})[h.id] || {}; return { v: Number(e.v) || 0, m: e.m, g: Number(e.g) || Number(h.goal) || 0 }; }
+function isDone(e) { return typeof e.m === 'boolean' ? e.m : e.g > 0 && e.v >= e.g; }
+function dayScore(k) { const hs = dayHabits(k); return [hs.filter(h => isDone(entry(k, h))).length, hs.length]; }
+function streak() {
+  let k = today(), n = 0; const [c, t] = dayScore(k); if (!(t && c === t)) k = addDays(k, -1);
+  for (let i = 0; i < 1000; i++) { const [a, b] = dayScore(k); if (!b || a < b) break; n++; k = addDays(k, -1); }
+  return n;
+}
+const fnum = x => Number(x || 0).toLocaleString('es-CL');
+function dayTitle(k) { const t = today(); return k === t ? 'Hoy' : k === addDays(t, -1) ? 'Ayer' : kDate(k).toLocaleDateString('es-CL', { weekday: 'long' }).replace(/^./, c => c.toUpperCase()); }
+function diarioRow() {
+  const [c, t] = dayScore(today());
+  return `<div class="sec">Seguimiento</div><div class="row" onclick="openDiario()"><i class="ti ti-barbell ic" style="color:var(--ok)"></i><span class="nm">Ejercicios</span><span class="n">${t ? `${c} de ${t} hoy` : 'configurar'}</span></div>`;
+}
+function openDiario() { S.day = today(); go({ v: 'diario' }); }
+function vDiario() {
+  const k = S.day || (S.day = today()), hs = dayHabits(k), [c, t] = dayScore(k), isT = k === today();
+  let wk = 0, wt = 0; for (let i = 0; i < 7; i++) { const [a, b] = dayScore(addDays(k, -i)); wk += a; wt += b; }
+  const strip = [...Array(7)].map((_, i) => { const d = addDays(k, i - 6), [a, b] = dayScore(d), ic = !b ? 'circle-dashed' : a === b ? 'circle-check' : a ? 'circle-half-2' : 'circle';
+    return `<div class="${d === k ? 'cur' : ''}" onclick="S.day='${d}';render()"><i class="ti ti-${ic}${b && a === b ? ' f' : ''}"></i>${kDate(d).toLocaleDateString('es-CL', { weekday: 'narrow' })} ${kDate(d).getDate()}</div>`; }).join('');
+  const card = h => { const e = entry(k, h), ok = isDone(e), p = ok ? 100 : e.g ? Math.min(100, Math.round(e.v / e.g * 100)) : 0;
+    return `<div class="hb${ok ? ' ok' : ''}"><div class="hr">
+      <button class="hk" onclick="habTick('${h.id}')" role="checkbox" aria-checked="${ok}" aria-label="Cumplido: ${esc(h.name)}">${ok ? '<i class="ti ti-check"></i>' : ''}</button>
+      <div class="hn"><b>${esc(h.name)}</b><span>Meta ${fnum(e.g)} ${esc(h.unit || '')}${e.v ? ` · ${p}%` : ''}</span></div>
+      <input class="hv" type="number" inputmode="numeric" min="0" placeholder="0" value="${e.v || ''}" aria-label="Cantidad de ${esc(h.name)}" onchange="habVal('${h.id}',this.value)"></div>
+      <div class="hp"><i style="width:${p}%"></i></div></div>`; };
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Ejercicios</h1></div>${segEj('diario')}
+    <div class="dh"><button class="ib" onclick="S.day=addDays(S.day,-1);render()" aria-label="Día anterior"><i class="ti ti-chevron-left"></i></button>
+      <div class="dt"><b>${dayTitle(k)}</b><span>${kDate(k).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
+      <button class="ib" onclick="S.day=addDays(S.day,1);render()" aria-label="Día siguiente" style="${isT ? 'visibility:hidden' : ''}"><i class="ti ti-chevron-right"></i></button></div>
+    ${hs.length ? `<div class="kp"><div><b>${c} de ${t}</b>cumplidos</div><div><b>${streak()}</b>días de racha</div><div><b>${wt ? Math.round(wk / wt * 100) : 0}%</b>últimos 7 días</div></div>
+    <div class="wk">${strip}</div>${hs.map(card).join('')}
+    ${!isT ? `<button class="btn wide" onclick="S.day=today();render()"><i class="ti ti-calendar"></i>Volver a hoy</button>` : ''}`
+    : `<div class="empty">Agrega tus ejercicios con su meta diaria<br>(por ejemplo, 10.000 pasos) y márcalos cada día.</div><button class="btn pri wide" onclick="habSheet(null)"><i class="ti ti-plus"></i>Agregar ejercicio</button>`}`;
+}
+async function habSet(hid, e) {
+  const k = S.day, h = S.habits.find(x => x.id === hid); (S.log[k] = S.log[k] || {})[hid] = e; render();
+  try { await api('setLog', k, hid, e); } catch (er) { toast('No se guardó: ' + errMsg(er), 3500); }
+}
+function habVal(hid, v) { const h = S.habits.find(x => x.id === hid), e = entry(S.day, h); habSet(hid, { v: Math.max(0, Math.round(Number(v) || 0)), g: e.g }); }
+function habTick(hid) { const h = S.habits.find(x => x.id === hid), e = entry(S.day, h); habSet(hid, { v: e.v, g: e.g, m: !isDone(e) }); }
+function vHabits() {
+  const hs = [...S.habits].sort(habSort);
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Ejercicios</h1></div>${segEj('habits')}
+    <div class="crumb">Toca uno para cambiar su meta. Los días pasados conservan la meta que tenían.</div>
+    ${hs.map(h => `<div class="row" onclick="habSheet('${h.id}')"><i class="ti ti-${h.active === false ? 'eye-off' : 'target-arrow'} ic"${h.active === false ? '' : ' style="color:var(--ok)"'}></i><span class="nm${h.active === false ? ' mut' : ''}">${esc(h.name)}</span><span class="n">${fnum(h.goal)} ${esc(h.unit || '')}</span></div>`).join('') || '<div class="empty">Todavía no hay ejercicios.</div>'}
+    <div class="row acc" onclick="habSheet(null)"><i class="ti ti-plus ic"></i><span class="nm">Agregar ejercicio</span></div>`;
+}
+function habSheet(id) {
+  const h = S.habits.find(x => x.id === id) || { name: '', goal: '', unit: '', active: true };
+  sheet(`<h3>${id ? 'Editar ejercicio' : 'Nuevo ejercicio'}</h3>
+    <label class="lbl" for="hn">Ejercicio</label><input id="hn" class="inp" maxlength="40" value="${esc(h.name)}" placeholder="Pasos">
+    <label class="lbl" for="hg">Meta diaria</label><input id="hg" class="inp" type="number" inputmode="numeric" min="1" value="${h.goal || ''}" placeholder="10000">
+    <label class="lbl" for="hu">Unidad</label><input id="hu" class="inp" maxlength="20" value="${esc(h.unit || '')}" placeholder="pasos">
+    ${id ? `<button class="btn wide" style="margin-top:14px" onclick="habActive('${id}')"><i class="ti ti-${h.active === false ? 'eye' : 'eye-off'}"></i>${h.active === false ? 'Volver a mostrar cada día' : 'Pausar (dejar de mostrarlo)'}</button>` : ''}
+    <div class="acts">${id ? `<button class="btn dan" onclick="habDel('${id}')"><i class="ti ti-trash"></i>Borrar</button>` : ''}<span style="flex:1"></span>
+      <button class="btn" onclick="closeSheet()">Cancelar</button><button class="btn pri" onclick="habOk(${id ? `'${id}'` : 'null'})">Guardar</button></div>`);
+  setTimeout(() => { const i = $(id ? '#hg' : '#hn'); if (i) i.focus(); }, 60);
+}
+async function habSave(x) {
+  try { const h = await api('saveHabit', x); const i = S.habits.findIndex(k => k.id === h.id); if (i >= 0) S.habits[i] = h; else S.habits.push(h); render(); return true; }
+  catch (e) { toast(errMsg(e), 3500); return false; }
+}
+async function habOk(id) {
+  const old = S.habits.find(k => k.id === id) || {};
+  const x = Object.assign({}, old, { id: id || uid(), name: $('#hn').value.trim(), goal: Math.round(Number($('#hg').value) || 0), unit: $('#hu').value.trim() });
+  if (!x.name) return toast('Escribe el nombre del ejercicio');
+  if (!(x.goal > 0)) return toast('Escribe una meta mayor que cero');
+  if (!id) { x.active = true; x.order = S.habits.length; }
+  closeSheet(); if (await habSave(x)) toast('Ejercicio guardado');
+}
+async function habActive(id) { const h = S.habits.find(k => k.id === id); closeSheet(); await habSave(Object.assign({}, h, { active: h.active === false })); }
+async function habDel(id) {
+  closeSheet();
+  if (!(await confirmar('¿Borrar este ejercicio?', 'Se borra también su historial. Si solo quieres dejar de verlo, usa Pausar.', 'Borrar'))) return;
+  try { await api('deleteHabit', id); S.habits = S.habits.filter(x => x.id !== id); Object.values(S.log).forEach(L => delete L[id]); render(); } catch (e) { toast(errMsg(e), 3500); }
+}
+
+// ── categoría ──
+function vCat() {
+  const c = cat(S.view.id);
+  if (!c) { S.view = { v: 'home' }; return vHome(); }
+  const subs = kids(c.id), ns = sortNotes(S.notes.filter(n => n.cat === c.id));
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>${c.emoji ? esc(c.emoji) + ' ' : catColor(c.id) ? `<i class="ti ti-folder" style="color:${catColor(c.id)}"></i> ` : ''}${esc(c.name)}</h1>
+    ${gridBtn()}<button class="ib" onclick="catMenu('${c.id}')" aria-label="Opciones"><i class="ti ti-dots-vertical"></i></button></div>
+    ${c.parent ? `<div class="crumb">${esc(path(c.parent))}</div>` : ''}
+    ${norm(c.name).startsWith('personal') ? diarioRow() : ''}
+    ${subs.length ? '<div class="sec">Subcategorías</div>' + subs.map(s => `<div class="row" onclick="go({v:'cat',id:'${s.id}'})">${fic(s.id)}<span class="nm">${esc(s.name)}</span><span class="n">${countDeep(s.id)}</span></div>`).join('') : ''}
+    <div class="sec">${isTpl({ cat: c.id }) ? 'Plantillas · aparecen al crear una nota nueva' : 'Notas'}</div>${ns.length ? lista(ns) : '<div class="empty">Sin notas aquí todavía.<br>Toca + para crear una.</div>'}
+    <button class="fab" onclick="newNote('${c.id}')" aria-label="Nueva nota"><i class="ti ti-plus"></i></button>`;
+}
+function catMenu(id) {
+  const c = cat(id);
+  sheet(`<h3>${esc(c.name)}</h3>
+    <button class="btn wide" onclick="closeSheet();newCat('${id}')"><i class="ti ti-folder-plus"></i>Nueva subcategoría</button>
+    <button class="btn wide" onclick="closeSheet();renCat('${id}')"><i class="ti ti-edit"></i>Renombrar</button>
+    <button class="btn wide" onclick="colorSheet('${id}')"><i class="ti ti-palette"></i>Color</button>
+    <button class="btn wide" onclick="emojiSheet('${id}')">${c.emoji ? `<span style="font-size:1.3rem">${esc(c.emoji)}</span>` : '<i class="ti ti-mood-smile"></i>'}Emoji</button>
+    <button class="btn wide" onclick="closeSheet();openStats('${id}')"><i class="ti ti-chart-bar"></i>Estadísticas</button>
+    <button class="btn wide" onclick="closeSheet();selStart()"><i class="ti ti-checkbox"></i>Seleccionar notas</button>
+    <button class="btn wide dan" onclick="closeSheet();delCat('${id}')"><i class="ti ti-trash"></i>Borrar categoría</button>`);
+}
+async function createCatFlow(pid) {
+  const name = await ask(pid ? 'Nueva subcategoría en ' + path(pid) : 'Nueva categoría', '', 'Crear');
+  if (!name) return null;
+  try {
+    const c = await api('createCat', name, pid || null);
+    S.cats.push(c);
+    if (pid) { S.open[pid] = true; remember(); }
+    toast('Categoría creada');
+    return c;
+  } catch (e) { toast(errMsg(e), 3500); return null; }
+}
+async function newCat(pid) { const c = await createCatFlow(pid); if (c) render(); }
+async function renCat(id) {
+  const name = await ask('Renombrar categoría', cat(id).name, 'Guardar');
+  if (!name) return;
+  try { const c = await api('renameCat', id, name); cat(id).name = c.name; render(); } catch (e) { toast(errMsg(e), 3500); }
+}
+async function delCat(id) {
+  if (kids(id).length) return toast('Primero borra o mueve sus subcategorías', 3500);
+  if (S.notes.some(n => n.cat === id)) return toast('Primero mueve o borra sus notas', 3500);
+  if (!(await confirmar('¿Borrar "' + cat(id).name + '"?', 'La categoría está vacía.', 'Borrar'))) return;
+  try { await api('deleteCat', id); S.cats = S.cats.filter(c => c.id !== id); history.back(); } catch (e) { toast(errMsg(e), 3500); }
+}
+
+function colorSheet(id) {
+  const c = cat(id), cur = c.color || '';
+  sheet(`<h3>Color de "${esc(c.name)}"</h3><div class="sw">${COLORS.map(k => `<button class="${k === cur ? 'on' : ''}" style="background:${k}" onclick="setColor('${id}','${k}')" aria-label="Color"></button>`).join('')}</div>
+    <div class="acts">${cur ? `<button class="btn" onclick="setColor('${id}','')"><i class="ti ti-droplet-off"></i>Quitar color</button>` : ''}<span style="flex:1"></span><button class="btn" onclick="closeSheet()">Cerrar</button></div>
+    <p class="hint">Las subcategorías sin color propio usan el de su categoría superior.</p>`);
+}
+const EMOJIS = ['🏭', '🔧', '⚙️', '🛠️', '⚡', '🔌', '🌡️', '📈', '🧪', '💧', '🪵', '🧾', '📋', '📌', '✅', '⏳', '🚧', '🦺', '📞', '💼', '🏠', '🚗', '🛒', '💰', '❤️', '🏥', '💊', '🏃', '🍳', '🌱', '🐶', '👨‍👩‍👧', '🎓', '📚', '🤖', '💡', '🖨️', '🎮', '✈️', '🎵', '📷', '⭐'];
+function emojiSheet(id) {
+  const c = cat(id), cur = c.emoji || '';
+  sheet(`<h3>Emoji de "${esc(c.name)}"</h3><div class="emg">${EMOJIS.map(e => `<button class="${e === cur ? 'on' : ''}" onclick="setEmoji('${id}',this.textContent)">${e}</button>`).join('')}</div>
+    <div class="emin"><input id="emx" maxlength="8" placeholder="Otro: pega o elige del teclado" value="${esc(EMOJIS.includes(cur) ? '' : cur)}"><button class="btn ok" onclick="setEmoji('${id}',$('#emx').value.trim())">Usar</button></div>
+    <div class="acts">${cur ? `<button class="btn" onclick="setEmoji('${id}','')"><i class="ti ti-mood-off"></i>Quitar emoji</button>` : ''}<span style="flex:1"></span><button class="btn" onclick="closeSheet()">Cerrar</button></div>
+    <p class="hint">El emoji reemplaza al ícono de carpeta en la lista de categorías.</p>`);
+}
+async function setEmoji(id, e) {
+  e = String(e || '').trim().slice(0, 8);
+  closeSheet();
+  const c = cat(id), prev = c.emoji;
+  if (e) c.emoji = e; else delete c.emoji;
+  render(); cacheLater();
+  try { await api('setCatEmoji', id, e); } catch (x) { if (prev) c.emoji = prev; else delete c.emoji; render(); toast('No se pudo guardar el emoji: ' + errMsg(x), 3500); }
+}
+/* Tamaño de letra: se guarda en este dispositivo (el celular y el PC pueden tener tamaños distintos) */
+const FS = [['1', 'Pequeña'], ['2', 'Normal'], ['3', 'Grande'], ['4', 'Muy grande']];
+function fsActual() { try { return localStorage.getItem('nt_fs') || '2'; } catch (e) { return '2'; } }
+function setFs(f) {
+  const h = document.documentElement; ['fs1', 'fs3', 'fs4'].forEach(k => h.classList.remove(k)); if (f !== '2') h.classList.add('fs' + f);
+  try { localStorage.setItem('nt_fs', f); } catch (e) {}
+  document.querySelectorAll('.fsr button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+}
+async function setColor(id, k) {
+  closeSheet();
+  const c = cat(id), prev = c.color;
+  if (k) c.color = k; else delete c.color;
+  render();
+  try { await api('setCatColor', id, k); } catch (e) { if (prev) c.color = prev; else delete c.color; render(); toast('No se pudo guardar el color: ' + errMsg(e), 3500); }
+}
+
+// ── listas ──
+function vRem() {
+  const now = new Date(), r = S.notes.filter(n => n.reminder).sort((a, b) => a.reminder.localeCompare(b.reminder));
+  const up = r.filter(n => new Date(n.reminder) >= now), past = r.filter(n => new Date(n.reminder) < now).reverse();
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Recordatorios</h1></div>
+    <div class="sec">Próximos</div>${up.map(n => card(n, { path: true })).join('') || '<div class="empty">No tienes recordatorios próximos.</div>'}
+    ${past.length ? '<div class="sec">Vencidos</div>' + past.map(n => card(n, { path: true })).join('') : ''}`;
+}
+function vArch() {
+  const ns = sortNotes(S.all.filter(n => n.archived && !n.trashed));
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Archivo</h1>${gridBtn()}</div>
+    <div class="sec">Notas guardadas fuera de la vista. Abre una y toca <i class="ti ti-archive-off"></i> para devolverla.</div>
+    ${ns.length ? lista(ns, { path: true }) : '<div class="empty">No hay notas archivadas.</div>'}`;
+}
+function vTrash() {
+  const ns = S.all.filter(n => n.trashed).sort((a, b) => String(b.trashed).localeCompare(String(a.trashed)));
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Papelera</h1></div>
+    <div class="sec">Se borran solas a los 30 días. Toca una nota para restaurarla o borrarla.</div>
+    ${ns.length ? `<div class="trrow"><button class="btn" onclick="restaurarTodo()"><i class="ti ti-restore"></i>Restaurar</button><button class="btn dan" onclick="vaciarPapelera()"><i class="ti ti-trash-x"></i>Vaciar</button></div>` +
+      ns.map(n => trashCard(n)).join('') : '<div class="empty">La papelera está vacía.</div>'}`;
+}
+function trashCard(n) {
+  const d = Math.max(0, 30 - Math.floor((Date.now() - new Date(n.trashed)) / 864e5));
+  return `<div class="card" onclick="trashSheet('${n.id}')"><div class="ch"><h4>${n.title ? esc(n.title) : '<span class="mut">Sin título</span>'}</h4><span class="badge">${d} día${d === 1 ? '' : 's'}</span></div>
+    ${snippet(n) ? `<p>${esc(snippet(n))}</p>` : ''}<div class="meta"><span>Borrada ${fmtDate(n.trashed)}</span><span class="path">${esc(path(n.cat))}</span></div></div>`;
+}
+function trashSheet(id) {
+  const n = S.all.find(x => x.id === id); if (!n) return;
+  sheet(`<h3>${esc(n.title || 'Sin título')}</h3><p>${esc(snippet(n) || 'Nota vacía')}</p>
+    <button class="btn wide" onclick="closeSheet();masivo(['${id}'],{trashed:null},'Nota restaurada')"><i class="ti ti-restore"></i>Restaurar</button>
+    <button class="btn wide" onclick="closeSheet();openNote('${id}')"><i class="ti ti-eye"></i>Ver la nota</button>
+    <button class="btn wide dan" onclick="borrarYa(['${id}'])"><i class="ti ti-trash-x"></i>Borrar para siempre</button>`);
+}
+async function borrarYa(ids) {
+  closeSheet();
+  if (!(await confirmar(ids.length === 1 ? '¿Borrar para siempre?' : '¿Vaciar la papelera?', (ids.length === 1 ? 'La nota' : 'Las ' + ids.length + ' notas') + ', sus fotos y recordatorios se borran. No se puede deshacer.', 'Borrar'))) return;
+  try { await api('deleteNotes', ids); S.all = S.all.filter(n => !ids.includes(n.id)); vis(); keepScroll(render); toast('Borrado para siempre'); }
+  catch (e) { toast('No se pudo borrar: ' + errMsg(e), 4000); }
+}
+function vaciarPapelera() { borrarYa(S.all.filter(n => n.trashed).map(n => n.id)); }
+function restaurarTodo() { masivo(S.all.filter(n => n.trashed).map(n => n.id), { trashed: null }, 'Notas restauradas'); }
+function vAll() {
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Todas las notas</h1>${gridBtn()}</div>
+    ${S.notes.length ? lista(sortNotes(S.notes.filter(n => !isTpl(n))), { path: true }) : '<div class="empty">Aún no tienes notas.</div>'}
+    <button class="fab" onclick="newNote()" aria-label="Nueva nota"><i class="ti ti-plus"></i></button>`;
+}
+
+// ── enlaces ──
+const hashC = t => COLORS[[...String(t)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) % COLORS.length];
+function host(u) { try { return new URL(u).hostname; } catch (e) { return ''; } }
+function favicon(l) {
+  const k = hashC(l.name), h = host(l.url);
+  return `<span class="fv" style="background:${k}22;color:${k}">${esc((l.name || '?')[0].toUpperCase())}${h ? `<img src="https:\/\/www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=64" alt="" onerror="this.remove()">` : ''}</span>`;
+}
+function vLinks() {
+  const groups = {};
+  S.links.forEach(l => (groups[l.group || 'General'] = groups[l.group || 'General'] || []).push(l));
+  const names = Object.keys(groups).sort((a, b) => a.localeCompare(b, 'es'));
+  const row = l => S.lnkEdit
+    ? `<div class="row" onclick="linkSheet('${l.id}')">${favicon(l)}<span class="nm">${esc(l.name)}</span><i class="ti ti-pencil ic"></i></div>`
+    : `<a class="row" href="${esc(l.url)}" target="_blank" rel="noopener">${favicon(l)}<span class="nm">${esc(l.name)}</span><i class="ti ti-external-link n"></i></a>`;
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Enlaces</h1>
+    <button class="ib${S.lnkEdit ? ' on' : ''}" onclick="S.lnkEdit=!S.lnkEdit;render()" aria-label="Editar enlaces"><i class="ti ti-${S.lnkEdit ? 'check' : 'pencil'}"></i></button></div>
+    ${S.lnkEdit ? '<div class="crumb">Toca un enlace para editarlo</div>' : ''}
+    ${names.map(g => `<div class="sec">${esc(g)}</div>` + groups[g].sort((a, b) => a.name.localeCompare(b.name, 'es')).map(row).join('')).join('') || '<div class="empty">Guarda aquí las páginas que abres seguido.</div>'}
+    <div class="row acc" onclick="linkSheet(null)"><i class="ti ti-plus ic"></i><span class="nm">Agregar enlace</span></div>`;
+}
+function linkSheet(id) {
+  const l = S.links.find(x => x.id === id) || { name: '', url: '', group: '' };
+  const groups = [...new Set(S.links.map(x => x.group).filter(Boolean))].sort();
+  sheet(`<h3>${id ? 'Editar enlace' : 'Nuevo enlace'}</h3>
+    <label class="lbl" for="ln">Nombre</label><input id="ln" class="inp" maxlength="60" value="${esc(l.name)}" placeholder="PI Vision">
+    <label class="lbl" for="lu">Dirección</label><input id="lu" class="inp" type="url" inputmode="url" autocomplete="off" value="${esc(l.url)}" placeholder="https:\/\/…">
+    <label class="lbl" for="lg">Grupo</label><input id="lg" class="inp" maxlength="40" list="lgs" value="${esc(l.group)}" placeholder="Trabajo">
+    <datalist id="lgs">${groups.map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+    <div class="acts">${id ? `<button class="btn dan" onclick="linkDel('${id}')"><i class="ti ti-trash"></i>Borrar</button>` : ''}<span style="flex:1"></span>
+      <button class="btn" onclick="closeSheet()">Cancelar</button><button class="btn pri" onclick="linkOk(${id ? `'${id}'` : 'null'})">Guardar</button></div>`);
+  setTimeout(() => { const i = $(id ? '#lu' : '#ln'); if (i) i.focus(); }, 60);
+}
+async function linkOk(id) {
+  const x = { id: id || uid(), name: $('#ln').value.trim(), url: $('#lu').value.trim(), group: $('#lg').value.trim() };
+  if (!x.name) return toast('Escribe un nombre');
+  if (!x.url) return toast('Escribe la dirección');
+  closeSheet();
+  try { const l = await api('saveLink', x); const i = S.links.findIndex(k => k.id === l.id); if (i >= 0) S.links[i] = l; else S.links.push(l); render(); toast('Enlace guardado'); }
+  catch (e) { toast(errMsg(e), 3500); }
+}
+async function linkDel(id) {
+  closeSheet();
+  if (!(await confirmar('¿Borrar este enlace?', S.links.find(x => x.id === id).name, 'Borrar'))) return;
+  try { await api('deleteLink', id); S.links = S.links.filter(x => x.id !== id); render(); } catch (e) { toast(errMsg(e), 3500); }
+}
+
+// ── barra inferior ──
+const TABS = [['home', 'home', 'Inicio'], ['pv', 'bookmark', 'Para ver'], ['diario', 'barbell', 'Ejercicios'], ['rem', 'bell', 'Recordatorios']];
+const TABOF = { home: 'home', pv: 'pv', diario: 'diario', prog: 'diario', habits: 'diario', rem: 'rem' };
+function bnav() {
+  const cur = TABOF[S.view.v], n = pvCount();
+  return `<nav class="bnav"><div>${TABS.map(([v, ic, t]) => `<button class="${cur === v ? 'on' : ''}" onclick="navTab('${v}')"${cur === v ? ' aria-current="page"' : ''}><i class="ti ti-${ic}"></i>${t}${v === 'pv' && n ? `<span class="bd">${n > 99 ? '99+' : n}</span>` : ''}</button>`).join('')}</div></nav>`;
+}
+// Cambiar de pestaña sin apilar pantallas: Inicio queda siempre como base para el botón Atrás.
+function navTab(v) {
+  if (S.view.v === v) return window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (v === 'diario') S.day = today();
+  const d = S.stack.length;
+  if (v === 'home') { if (d) history.go(-d); return; }
+  if (!d) return go({ v });
+  if (d > 1) { S.pendTab = v; history.go(-(d - 1)); return; }
+  S.view = { v }; S.stack = [{ v: 'home' }]; render(); window.scrollTo(0, 0);
+}
+
+// ── para ver: enlaces guardados para revisar después ──
+const PV = 'Para ver';
+function pvCat() { return S.cats.find(c => norm(c.name).trim() === norm(PV)); }
+function urlOf(n) { const m = String(n.text || '').match(/https?:\/\/[^\s<>"']+/i); return m ? m[0].replace(/[).,;]+$/, '') : ''; }
+function ytId(u) { const m = String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i); return m ? m[1] : ''; }
+function pvList(vistos) {
+  const c = pvCat(); if (!c) return [];
+  return S.all.filter(n => n.cat === c.id && !n.trashed && !!n.archived === !!vistos).sort((a, b) => String(b.created || b.updated).localeCompare(String(a.created || a.updated)));
+}
+function pvCount() { return pvList(false).length; }
+const SITES = [[/youtu/, 'brand-youtube', '#e24b4a', 'Video'], [/instagram/, 'brand-instagram', '#d4537e', 'Instagram'], [/tiktok/, 'brand-tiktok', '#5e5e5e', 'TikTok'], [/(^|\.)(twitter|x)\.com$/, 'brand-x', '#5e5e5e', 'Post'], [/facebook|fb\.watch/, 'brand-facebook', '#378add', 'Facebook'], [/linkedin/, 'brand-linkedin', '#185fa5', 'LinkedIn'], [/github/, 'brand-github', '#5e5e5e', 'GitHub'], [/reddit/, 'brand-reddit', '#d85a30', 'Reddit']];
+function siteOf(u) { const h = host(u); return SITES.find(x => x[0].test(h)) || [null, 'world', '#1d9e75', 'Página']; }
+function diasDesde(iso) { return Math.max(0, Math.floor((Date.now() - new Date(iso)) / 864e5)); }
+function hace(iso) { const d = diasDesde(iso); return d === 0 ? 'hoy' : d === 1 ? 'ayer' : 'hace ' + d + ' días'; }
+function pvThumb(u) {
+  const yt = ytId(u), x = siteOf(u), h = host(u);
+  return yt ? `<i class="ti ti-brand-youtube"></i><img src="https:\/\/i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" loading="lazy" style="position:absolute;inset:0" onerror="this.remove()">`
+    : `<i class="ti ti-${x[1]}"></i>${h ? `<img class="fi" src="https:\/\/www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=64" alt="" loading="lazy" onerror="this.remove()">` : ''}`;
+}
+function pvCard(n) {
+  const u = urlOf(n), x = siteOf(u), h = host(u).replace(/^www\./, ''), f = n.created || n.updated, old = !n.archived && diasDesde(f) > 14;
+  return `<div class="lk"><div class="th" style="background:${x[2]}22;color:${x[2]}" onclick="pvOpen('${n.id}')">${pvThumb(u)}</div>
+    <div class="bx" onclick="pvOpen('${n.id}')"><h4>${esc(n.title || h || 'Enlace')}</h4><div class="mt">${esc(h || x[3])} · <span class="${old ? 'old' : ''}">${hace(f)}</span></div></div>
+    <button class="ib sm" onclick="pvMenu('${n.id}')" aria-label="Más opciones"><i class="ti ti-dots-vertical"></i></button>
+    <button class="ib" onclick="pvSeen('${n.id}',${!n.archived})" aria-label="${n.archived ? 'Volver a Sin ver' : 'Marcar como visto'}"><i class="ti ti-${n.archived ? 'arrow-back-up' : 'circle-check'}"${n.archived ? '' : ' style="color:var(--ok)"'}></i></button></div>`;
+}
+function vPv() {
+  const nv = pvList(false), vs = pvList(true), lista = S.pvV ? vs : nv, viejos = nv.filter(n => diasDesde(n.created || n.updated) > 14).length;
+  return `<div class="top"><h1>Para ver</h1><button class="ib" onclick="pvAdd()" aria-label="Agregar enlace"><i class="ti ti-link-plus"></i></button></div>
+    <div class="seg"><button class="${S.pvV ? '' : 'on'}" onclick="S.pvV=false;render()">Sin ver · ${nv.length}</button><button class="${S.pvV ? 'on' : ''}" onclick="S.pvV=true;render()">Vistos · ${vs.length}</button></div>
+    ${!S.pvV && viejos ? `<div class="crumb" style="color:var(--warn)"><i class="ti ti-hourglass"></i> ${viejos} llevan más de 2 semanas esperando</div>` : ''}
+    ${lista.map(pvCard).join('') || `<div class="empty">${S.pvV ? 'Todavía no marcas enlaces como vistos.' : 'Nada pendiente.<br>Cuando veas un link interesante, toca <b>Compartir → Notes</b> y queda aquí.'}</div>`}`;
+}
+function pvOpen(id) { const n = S.all.find(x => x.id === id), u = n && urlOf(n); if (!u) return openNote(id); window.open(u, '_blank', 'noopener'); }
+async function pvSeen(id, v) { await masivo([id], { archived: v }); toast(v ? 'Marcado como visto' : 'De vuelta en Sin ver'); }
+function pvMenu(id) {
+  const n = S.all.find(x => x.id === id); if (!n) return;
+  sheet(`<h3>${esc(n.title || 'Enlace')}</h3>
+    <button class="btn wide" onclick="closeSheet();openNote('${id}')"><i class="ti ti-pencil"></i>Abrir como nota (agregar comentario)</button>
+    <button class="btn wide" onclick="closeSheet();S.sel=new Set(['${id}']);selMove()"><i class="ti ti-folder-symlink"></i>Mover a una categoría</button>
+    <button class="btn wide" onclick="closeSheet();pvCopy('${id}')"><i class="ti ti-copy"></i>Copiar enlace</button>
+    <button class="btn wide dan" onclick="closeSheet();pvDel('${id}')"><i class="ti ti-trash"></i>Borrar</button>`);
+}
+async function pvCopy(id) { const n = S.all.find(x => x.id === id); try { await navigator.clipboard.writeText(urlOf(n)); toast('Enlace copiado'); } catch (e) { toast('No se pudo copiar'); } }
+async function pvDel(id) { await masivo([id], { trashed: new Date().toISOString() }); toastDeshacer('Enlace a la papelera', [id], { trashed: null }); }
+function esSoloLink(text) { const t = String(text || ''); return /https?:\/\/\S+/i.test(t) && t.replace(/https?:\/\/\S+/gi, '').trim().length <= 280; }
+async function ensurePv() { let c = pvCat(); if (c) return c; c = await api('createCat', PV, null); S.cats.push(c); return c; }
+function pvShare(title, text) {
+  S.pvTmp = { title, text };
+  const u = (text.match(/https?:\/\/[^\s<>"']+/i) || [''])[0], x = siteOf(u), h = host(u).replace(/^www\./, '');
+  sheet(`<div class="sec" style="margin:0 2px 8px">Compartido${h ? ' desde ' + esc(h) : ''}</div>
+    <div class="lk" style="margin:0"><div class="th" style="background:${x[2]}22;color:${x[2]}">${pvThumb(u)}</div><div class="bx"><h4>${esc(title || h || 'Enlace')}</h4><div class="mt">${esc(h || x[3])}</div></div></div>
+    <label class="lbl" for="pvc">Comentario (opcional)</label><input id="pvc" class="inp" maxlength="200" placeholder="¿Por qué te interesó?" onkeydown="if(event.key==='Enter')pvGuardar()">
+    <div class="acts"><button class="btn" onclick="pvComoNota()"><i class="ti ti-notes"></i>Como nota</button><span style="flex:1"></span><button class="btn pri" onclick="pvGuardar()"><i class="ti ti-bookmark"></i>Guardar</button></div>
+    <p class="hint">Se guarda en <b>Para ver</b>. "Como nota" lo abre en el editor como antes.</p>`);
+}
+async function pvGuardar() {
+  const p = S.pvTmp; if (!p) return;
+  const com = (($('#pvc') || {}).value || '').trim(); closeSheet(); S.pvTmp = null;
+  try {
+    const c = await ensurePv(), now = new Date().toISOString();
+    const n = { id: uid(), title: p.title, text: (com ? com + '\n' : '') + p.text, items: [], photos: [], cat: c.id, pinned: false, reminder: null, created: now, updated: now };
+    upsert(n); Q.set(n.id, n); flush(); render(); toast('Guardado en Para ver');
+  } catch (e) { toast('No se pudo guardar: ' + errMsg(e), 4000); }
+}
+function pvComoNota() { const p = S.pvTmp; closeSheet(); S.pvTmp = null; if (!p) return; S.comoNota = true; try { fromShare(p.title, p.text, ''); } finally { S.comoNota = false; } }
+function pvAdd() {
+  sheet(`<h3>Agregar enlace</h3><label class="lbl" for="pvu">Dirección</label><input id="pvu" class="inp" type="url" inputmode="url" autocomplete="off" placeholder="https:\/\/…" onkeydown="if(event.key==='Enter')pvAddOk()">
+    <div class="acts"><button class="btn" onclick="pvPegar()"><i class="ti ti-clipboard"></i>Pegar</button><span style="flex:1"></span><button class="btn" onclick="closeSheet()">Cancelar</button><button class="btn pri" onclick="pvAddOk()">Siguiente</button></div>`);
+  setTimeout(() => { const i = $('#pvu'); if (i) i.focus(); }, 60);
+}
+async function pvPegar() { try { const t = await navigator.clipboard.readText(); if (t) $('#pvu').value = t.trim(); } catch (e) { toast('Mantén presionado el campo y elige Pegar'); } }
+function pvAddOk() {
+  const v = ($('#pvu').value || '').trim(); if (!/^https?:\/\/\S+/i.test(v)) return toast('Escribe una dirección que empiece con https://');
+  closeSheet(); setTimeout(() => pvShare('', v), 80);
+}
+
+// ── ejercicios: pestañas y progreso ──
+function segEj(cur) { return `<div class="seg">${[['diario', 'Hoy'], ['prog', 'Progreso'], ['habits', 'Metas']].map(([v, t]) => `<button class="${cur === v ? 'on' : ''}" onclick="segTo('${v}')">${t}</button>`).join('')}</div>`; }
+function segTo(v) { if (S.view.v === v) return; if (v === 'diario') S.day = today(); S.view = { v }; render(); window.scrollTo(0, 0); }
+function vProg() {
+  const t = today(), hs = [...S.habits].filter(h => h.active !== false).sort(habSort);
+  const now = kDate(t), y = now.getFullYear(), m = now.getMonth(), nd = new Date(y, m + 1, 0).getDate(), off = (new Date(y, m, 1).getDay() + 6) % 7;
+  let completos = 0, cells = '<span></span>'.repeat(off);
+  for (let d = 1; d <= nd; d++) {
+    const k = dkey(new Date(y, m, d)), [a, b] = dayScore(k), r = b ? a / b : 0, fut = k > t;
+    if (b && a === b) completos++;
+    const bg = fut || !r ? 'var(--bd)' : `color-mix(in srgb,var(--ok) ${Math.round(30 + r * 70)}%,var(--card))`;
+    cells += `<span style="background:${bg};${k === t ? 'outline:2px solid var(--ok);outline-offset:1px;' : ''}${!fut && r >= .7 ? 'color:var(--card);font-weight:600' : ''}">${d}</span>`;
+  }
+  let a30 = 0, b30 = 0; for (let i = 0; i < 30; i++) { const [a, b] = dayScore(addDays(t, -i)); a30 += a; b30 += b; }
+  const card = h => {
+    const ks = [...Array(30)].map((_, i) => addDays(t, i - 29)), es = ks.map(k => entry(k, h)), vals = es.map(e => e.v);
+    const g = Number(h.goal) || 0, mx = Math.max(1, g, ...vals), ok = es.filter(isDone).length;
+    const best = Object.keys(S.log).reduce((bb, k) => { const v = Number(((S.log[k] || {})[h.id] || {}).v) || 0; return v > bb.v ? { v, k } : bb; }, { v: 0, k: '' });
+    let racha = 0, i = isDone(es[29]) ? 29 : 28; for (; i >= 0 && isDone(es[i]); i--) racha++;
+    const gy = (60 - g / mx * 56).toFixed(1);
+    const bars = vals.map((v, j) => { const dn = isDone(es[j]), hh = v ? v / mx * 56 : dn ? 20 : 0; return hh ? `<rect x="${j * 10 + 1}" y="${(60 - hh).toFixed(1)}" width="8" height="${hh.toFixed(1)}" rx="2" fill="${dn ? 'var(--ok)' : 'var(--bd2)'}"/>` : `<rect x="${j * 10 + 1}" y="58" width="8" height="2" rx="1" fill="var(--bd)"/>`; }).join('');
+    return `<div class="pg"><div class="hd"><b>${esc(h.name)}</b><span>${ok} de 30 días</span></div>
+      <svg viewBox="0 0 300 62" preserveAspectRatio="none" role="img" aria-label="${esc(h.name)}: cumplido ${ok} de los últimos 30 días">${bars}${g ? `<line x1="0" x2="300" y1="${gy}" y2="${gy}" stroke="var(--warn)" stroke-dasharray="4 4" stroke-width="1.2"/>` : ''}</svg>
+      <div class="rc"><span><i class="ti ti-trophy"></i> Mejor: ${best.v ? fnum(best.v) + ' ' + esc(h.unit || '') + ' (' + kDate(best.k).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }) + ')' : '—'}</span><span><i class="ti ti-flame"></i> Racha: ${racha} día${racha === 1 ? '' : 's'}</span><span style="color:var(--warn)">- - meta</span></div></div>`;
+  };
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Ejercicios</h1></div>${segEj('prog')}
+    ${hs.length ? `<div class="kp"><div><b>${streak()}</b>días de racha</div><div><b>${completos}</b>días completos este mes</div><div><b>${b30 ? Math.round(a30 / b30 * 100) : 0}%</b>últimos 30 días</div></div>
+    <div class="sec">${now.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' }).replace(/^./, c => c.toUpperCase())}</div>
+    <div class="hm">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span class="wd">${x}</span>`).join('')}${cells}</div>
+    <div class="sec">Últimos 30 días por ejercicio</div>${hs.map(card).join('')}`
+    : `<div class="empty">Agrega tus ejercicios en la pestaña Metas para ver aquí tu progreso.</div>`}`;
+}
+
+// ── estadísticas ──
+const TAG_RE = /^\s*(\d{2,4})[\s-]?([A-Za-z]{1,5})[\s-]?(\d{2,5}[A-Za-z]?)(?![A-Za-z0-9])\s*[:\-–.]?\s*(.*)$/;
+const VARS = { A: 'Análisis', C: 'Conductividad', D: 'Densidad', E: 'Voltaje', F: 'Flujo', H: 'Manual', I: 'Corriente', J: 'Potencia', K: 'Tiempo', L: 'Nivel', M: 'Humedad', N: 'Consistencia', P: 'Presión', Q: 'Cantidad', S: 'Velocidad', T: 'Temperatura', V: 'Vibración', W: 'Peso', X: 'Otro', Y: 'Evento', Z: 'Posición' };
+const STOP = new Set('para con del los las por que una uno unos unas este esta esto como pero cuando donde entre sobre segun hacia desde hasta tras sin ante bajo cada todo toda todos todas otro otra muy mas ya hay fue ser esta estan tiene'.split(' '));
+function parseTag(line) {
+  const m = TAG_RE.exec(String(line || ''));
+  if (!m) return null;
+  const tipo = m[2].toUpperCase();
+  return { tag: m[1] + tipo + m[3].toUpperCase(), area: m[1], tipo, variable: (VARS[tipo[0]] || 'Otro') + ' (' + tipo[0] + ')', accion: m[4].trim() };
+}
+function defStatsCat() {
+  if (S.statsCat && cat(S.statsCat)) return S.statsCat;
+  const nat = S.cats.find(c => norm(c.name) === 'nat');
+  return (nat || kids(null)[0] || {}).id;
+}
+function openStats(id) { S.statsCat = id || defStatsCat(); go({ v: 'stats' }); }
+function statsData() {
+  const ids = desc(S.statsCat), from = S.statsDays ? Date.now() - S.statsDays * 864e5 : 0;
+  const ns = S.notes.filter(n => ids.includes(n.cat) && new Date(n.created).getTime() >= from);
+  const E = [];
+  ns.forEach(n => {
+    (n.items || []).forEach(i => { const t = parseTag(i.t); if (t) E.push(Object.assign(t, { ok: !!i.ok, item: true, n })); });
+    String(n.text || '').split('\n').forEach(l => { const t = parseTag(l); if (t) E.push(Object.assign(t, { ok: false, item: false, n })); });
+  });
+  const count = (key, f) => { const m = new Map(); E.forEach(e => { const k = e[key]; if (!k) return; const o = m.get(k) || { k, c: 0, p: 0, last: '' }; o.c++; if (e.item && !e.ok) o.p++; if (e.n.created > o.last) o.last = e.n.created; m.set(k, o); }); return [...m.values()].sort((a, b) => b.c - a.c || a.k.localeCompare(b.k)); };
+  const words = new Map();
+  E.forEach(e => norm(e.accion).split(/[^a-zñ]+/).forEach(w => { if (w.length >= 4 && !STOP.has(w)) words.set(w, (words.get(w) || 0) + 1); }));
+  return { notes: ns.length, E, pend: E.filter(e => e.item && !e.ok).length, tags: count('tag'), tipos: count('tipo'), vars: count('variable'), areas: count('area'),
+    words: [...words.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12) };
+}
+function bars(list, color, max, click) {
+  if (!list.length) return '<div class="empty" style="padding:10px">Sin datos</div>';
+  const top = list[0].c;
+  return list.slice(0, max).map(o => `<div class="bar"${click ? ` onclick="findTag('${esc(o.k)}')"` : ''}><div class="l"><span>${esc(o.k)}</span><span>${o.c}${o.p ? ` · <span class="dan">${o.p} pend.</span>` : ''}</span></div>
+    <div class="b"><i style="width:${Math.max(4, Math.round(o.c / top * 100))}%;background:${color}"></i></div></div>`).join('');
+}
+function vStats() {
+  if (!S.statsCat || !cat(S.statsCat)) S.statsCat = defStatsCat();
+  if (!S.statsCat) return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Estadísticas</h1></div><div class="empty">Crea una categoría primero.</div>`;
+  const d = statsData(), k = catColor(S.statsCat) || 'var(--ac)';
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Estadísticas</h1></div>
+    <button class="catsel" onclick="statsPick()"><i class="ti ti-folder" style="color:${catColor(S.statsCat)}"></i><span>${esc(path(S.statsCat))}</span><i class="ti ti-chevron-down"></i></button>
+    <div class="chp">${[[30, '30 días'], [90, '90 días'], [365, '1 año'], [0, 'Todo']].map(([v, t]) => `<button class="${S.statsDays === v ? 'on' : ''}" onclick="S.statsDays=${v};render()">${t}</button>`).join('')}</div>
+    <div class="kp"><div><b>${d.notes}</b>notas</div><div><b>${d.E.length}</b>con TAG</div><div><b class="${d.pend ? 'dan' : ''}">${d.pend}</b>pendientes</div></div>
+    ${d.E.length ? `<div class="sec">TAGs más repetidos · toca uno para ver sus notas</div>${bars(d.tags, k, 10, true)}
+    <div class="sec">Por variable</div>${bars(d.vars, '#d85a30', 8)}
+    <div class="sec">Por tipo</div>${bars(d.tipos, '#7f77dd', 8)}
+    <div class="sec">Por área</div>${bars(d.areas, '#1d9e75', 6)}
+    ${d.words.length ? `<div class="sec">Acciones más frecuentes</div><div class="words">${d.words.map(([w, c]) => `<span>${esc(w)} <b>${c}</b></span>`).join('')}</div>` : ''}`
+    : '<div class="empty">No hay ítems que empiecen con un TAG en este periodo.<br>Ejemplo: <b>241TCV403: Revisar recorrido</b></div>'}
+    <div class="sec">Hoja de cálculo</div>
+    <div class="row" onclick="statsSheet()"><i class="ti ti-table ic" style="color:#3b6d11"></i><span class="nm">Actualizar hoja de cálculo</span><i class="ti ti-refresh n"></i></div>
+    <div id="sslink"></div>`;
+}
+function statsPick() {
+  const t = (pid, l) => kids(pid).map(c => `<div class="row${S.statsCat === c.id ? ' sel' : ''}" style="padding-left:${8 + l * 20}px" onclick="closeSheet();S.statsCat='${c.id}';render()">${fic(c.id)}<span class="nm">${esc(c.name)}</span><span class="n">${countDeep(c.id)}</span></div>` + t(c.id, l + 1)).join('');
+  sheet(`<h3>Analizar carpeta</h3>${t(null, 0)}`);
+}
+function findTag(tag) { S.q = tag; go({ v: 'home' }); }
+async function statsSheet() {
+  const box = $('#sslink');
+  box.innerHTML = '<div class="load" style="padding:14px"><i class="ti ti-loader-2 spin"></i> Actualizando hoja…</div>';
+  try {
+    const r = await api('buildStatsSheet', S.statsCat);
+    box.innerHTML = `<a class="row" href="${esc(r.url)}" target="_blank" rel="noopener"><i class="ti ti-external-link ic" style="color:#3b6d11"></i><span class="nm">Abrir hoja (${r.rows} filas)</span></a>`;
+  } catch (e) { box.innerHTML = ''; toast('No se pudo actualizar la hoja: ' + errMsg(e), 4500); }
+}
+
+// ── selección múltiple ──
+function cardTap(id) { if (!S.sel) return openNote(id); S.sel.has(id) ? S.sel.delete(id) : S.sel.add(id); if (!S.sel.size) S.sel = null; keepScroll(render); }
+function selStart(id) { S.sel = S.sel || new Set(); if (id) S.sel.add(id); keepScroll(render); if (id) toast('Toca otras notas para agregarlas'); }
+function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
+function selBar() {
+  const n = S.sel.size, allPin = n && [...S.sel].every(id => (S.notes.find(x => x.id === id) || {}).pinned);
+  return `<div class="selbar"><div><button class="ib" onclick="S.sel=null;keepScroll(render)" aria-label="Cancelar selección"><i class="ti ti-x"></i></button>
+    <span class="lb">${n} seleccionada${n === 1 ? '' : 's'}</span>
+    <button class="ib" onclick="selMove()" aria-label="Mover a otra carpeta"><i class="ti ti-folder-share"></i></button>
+    <button class="ib${allPin ? ' on' : ''}" onclick="selPin(${!allPin})" aria-label="${allPin ? 'Desfijar' : 'Fijar'}"><i class="ti ti-pin"></i></button>
+    <button class="ib" onclick="selArch()" aria-label="Archivar notas"><i class="ti ti-archive"></i></button>
+    <button class="ib" onclick="selDel()" aria-label="Mover a la papelera"><i class="ti ti-trash"></i></button></div></div>`;
+}
+function selMove() {
+  if (!S.sel || !S.sel.size) return toast('Marca al menos una nota');
+  const t = (pid, l) => kids(pid).map(c => `<div class="row" style="padding-left:${8 + l * 20}px" onclick="selMoveTo('${c.id}')">${fic(c.id)}<span class="nm">${esc(c.name)}</span></div>` + t(c.id, l + 1)).join('');
+  sheet(`<h3>Mover ${S.sel.size} nota${S.sel.size === 1 ? '' : 's'} a…</h3>${t(null, 0)}`);
+}
+async function selBulk(changes, msg) {
+  const ids = [...S.sel];
+  try {
+    const out = await api('bulkUpdate', ids, changes);
+    out.forEach(upsert); S.sel = null; keepScroll(render); toast(msg);
+  } catch (e) { toast('No se pudo: ' + errMsg(e), 4000); }
+}
+function selMoveTo(id) { closeSheet(); selBulk({ cat: id }, 'Movidas a ' + path(id)); }
+function selPin(v) { if (!S.sel || !S.sel.size) return toast('Marca al menos una nota'); selBulk({ pinned: v }, v ? 'Notas fijadas' : 'Notas desfijadas'); }
+async function selDel() {
+  if (!S.sel || !S.sel.size) return toast('Marca al menos una nota');
+  const ids = [...S.sel]; S.sel = null;
+  await masivo(ids, { trashed: new Date().toISOString() });
+  toastDeshacer(ids.length + ' nota' + (ids.length === 1 ? '' : 's') + ' a la papelera', ids, { trashed: null });
+}
+async function selArch() {
+  if (!S.sel || !S.sel.size) return toast('Marca al menos una nota');
+  const ids = [...S.sel]; S.sel = null;
+  await masivo(ids, { archived: true });
+  toastDeshacer(ids.length + ' nota' + (ids.length === 1 ? '' : 's') + ' archivada' + (ids.length === 1 ? '' : 's'), ids, { archived: false });
+}
+
+// ── nota ──
+function newNote(catId) {
+  const c = (catId && cat(catId)) ? catId : (S.lastCat && cat(S.lastCat)) ? S.lastCat : (kids(null)[0] || {}).id;
+  const now = new Date().toISOString();
+  S.edit = { id: uid(), title: '', text: '', items: [], photos: [], cat: c, pinned: false, reminder: null, created: now, updated: now, _nueva: true };
+  go({ v: 'note' });
+  setTimeout(() => { const t = $('#ti'); if (t) t.focus(); }, 60);
+}
+function openNote(id) {
+  const n = S.all.find(x => x.id === id);
+  if (!n) return;
+  S.edit = JSON.parse(JSON.stringify(n));
+  go({ v: 'note' });
+  loadPhotos();
+}
+function vNote() {
+  const n = S.edit;
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><span id="st" class="st"></span><span style="flex:1"></span>
+    <button id="pinb" class="ib${n.pinned ? ' on' : ''}" onclick="togglePin()" aria-label="Fijar"><i class="ti ti-pin"></i></button>
+    <button id="arcb" class="ib${n.archived ? ' on' : ''}" onclick="toggleArch()" aria-label="${n.archived ? 'Desarchivar' : 'Archivar'}"><i class="ti ti-archive${n.archived ? '-off' : ''}"></i></button>
+    <button class="ib" onclick="delNote()" aria-label="${n.trashed ? 'Borrar para siempre' : 'Mover a la papelera'}"><i class="ti ti-trash${n.trashed ? '-x' : ''}"></i></button></div>
+    ${n.trashed ? `<div class="remrow past" onclick="S.edit.trashed=null;upsert(Object.assign({},S.edit));changed();render();toast('Nota restaurada')"><i class="ti ti-restore"></i><div>Esta nota está en la papelera<div class="sub">Toca aquí para restaurarla</div></div></div>` : ''}
+    <button class="catsel" onclick="pickCat()"><i id="cfi" class="ti ti-folder" style="${catColor(n.cat) ? 'color:' + catColor(n.cat) : ''}"></i><span id="cpath">${esc(path(n.cat))}</span><i class="ti ti-chevron-down"></i></button>${tplHtml()}
+    <input id="ti" class="tin" placeholder="Título" value="${esc(n.title)}" oninput="S.edit.title=this.value;changed()">
+    <textarea id="tx" class="txa" rows="1" placeholder="Escribe aquí…" oninput="S.edit.text=this.value;grow(this);changed()">${esc(n.text)}</textarea>
+    <div id="items">${itemsHtml()}</div>
+    <div id="ph" class="phs">${photosHtml()}</div>
+    <div id="rm">${remHtml()}</div>
+    <div id="lk">${linksHtml()}</div>
+    <div class="meta" style="margin:14px 4px">Creada ${fmtDate(n.created)}${n.updated && n.updated !== n.created ? ' · editada ' + fmtDate(n.updated) : ''}</div>
+    <div class="tbar">
+      <div class="shr"><span class="lb"><i class="ti ti-share"></i>Compartir PDF</span>
+        <button class="ib wa" onclick="sharePdf('wa')" aria-label="Enviar PDF por WhatsApp"><i class="ti ti-brand-whatsapp"></i></button>
+        <button class="ib ml" onclick="mailSheet()" aria-label="Enviar PDF por correo"><i class="ti ti-mail"></i></button>
+        <button class="ib" onclick="sharePdf('dl')" aria-label="Descargar PDF"><i class="ti ti-download"></i></button></div>
+      <div class="tools">
+      <button class="ib" onclick="dictar()" aria-label="Dictar"><i class="ti ti-microphone"></i></button>
+      <button class="ib" onclick="$('#file').click()" aria-label="Foto"><i class="ti ti-camera"></i></button>
+      <button class="ib" onclick="$('#scan').click()" aria-label="Escanear documento"><i class="ti ti-scan"></i></button>
+      <button class="ib" onclick="addItem()" aria-label="Agregar lista"><i class="ti ti-list-check"></i></button>
+      <button class="ib" onclick="remSheet()" aria-label="Recordatorio"><i class="ti ti-bell"></i></button></div></div>
+    <input id="file" type="file" accept="image/\x2a" multiple style="display:none" onchange="addPhotos(this.files);this.value=''">
+    <input id="scan" type="file" accept="image/\x2a" capture="environment" style="display:none" onchange="scanFile(this.files[0]);this.value=''">`;
+}
+function grow(t) { if (!t) return; t.style.height = 'auto'; t.style.height = (t.scrollHeight + 4) + 'px'; }
+function togglePin() { S.edit.pinned = !S.edit.pinned; $('#pinb').classList.toggle('on', S.edit.pinned); changed(); toast(S.edit.pinned ? 'Nota fijada arriba' : 'Nota desfijada'); }
+
+function itemsHtml() {
+  const it = S.edit.items || [];
+  if (!it.length) return '';
+  const k = catColor(S.edit.cat) || 'var(--bd2)', nOk = it.filter(x => x.ok).length;
+  let primerOk = true;
+  return it.map((x, i) => {
+    let h = '';
+    if (x.ok && primerOk && nOk < it.length) { primerOk = false; h += `<div class="okh"><i class="ti ti-circle-check"></i>Marcados (${nOk})</div>`; }
+    return h + `<div class="iw${x.l ? ' l' + x.l : ''}" data-i="${i}"><div class="item${x.ok ? ' ok' : ''}"><span class="dg" onpointerdown="dragStart(event,${i})" aria-label="Arrastrar para reordenar"><i class="ti ti-grip-vertical"></i></span><button class="ck" onclick="tick(${i})" aria-label="Marcar"><i class="ti ti-${x.ok ? 'square-check' : 'square'}"></i></button>
+    <textarea class="itx" rows="1" placeholder="Ítem" oninput="S.edit.items[${i}].t=this.value;grow(this);changed()" onkeydown="itemKey(event,this,${i})">${esc(x.t)}</textarea>
+    <button class="ib sm" onclick="rmItem(${i})" aria-label="Quitar ítem"><i class="ti ti-x"></i></button></div>` +
+    (x.c != null
+      ? `<textarea class="icom" rows="1" data-i="${i}" style="border-left-color:${k}" placeholder="Comentario: qué se hizo, en qué quedó…" oninput="S.edit.items[${i}].c=this.value;grow(this);changed()" onblur="comBlur(${i})">${esc(x.c)}</textarea>`
+      : `<button class="addc" onclick="addCom(${i})"><i class="ti ti-plus"></i>Agregar comentario</button>`) + '</div>';
+  }).join('') +
+    '<div class="row acc sm" onclick="addItem()"><i class="ti ti-plus ic"></i><span class="nm">Agregar ítem</span></div>';
+}
+/* Arrastrar un ítem (con su comentario) tomando la manilla ⋮⋮ */
+let DR = null;
+function dragStart(ev, i) {
+  ev.preventDefault();
+  const el = document.querySelector(`#items .iw[data-i="${i}"]`); if (!el) return;
+  const all = [...document.querySelectorAll('#items .iw')];
+  DR = { i, el, x0: ev.clientX, y0: ev.clientY, mids: all.map(w => { const r = w.getBoundingClientRect(); return r.top + r.height / 2; }), hs: all.map(w => w.getBoundingClientRect().height), all, to: i };
+  el.classList.add('drag');
+  ev.target.setPointerCapture && ev.target.setPointerCapture(ev.pointerId);
+  document.addEventListener('pointermove', dragMove);
+  document.addEventListener('pointerup', dragEnd, { once: true });
+  document.addEventListener('pointercancel', dragEnd, { once: true });
+}
+function dragMove(ev) {
+  if (!DR) return;
+  const dy = ev.clientY - DR.y0, dx = ev.clientX - DR.x0; DR.dx = dx;
+  DR.el.style.transform = `translate(${Math.abs(dy) < 18 ? Math.max(-60, Math.min(60, dx)) : 0}px,${dy}px)`;
+  const y = DR.mids[DR.i] + dy; let to = 0;
+  DR.mids.forEach((m, k) => { if (k !== DR.i && y > m) to = k < DR.i ? k + 1 : k; else if (k === DR.i && y > m) to = Math.max(to, k); });
+  to = DR.mids.filter((m, k) => k !== DR.i && y > m).length;
+  DR.to = to;
+  const h = DR.hs[DR.i];
+  DR.all.forEach((w, k) => { if (k === DR.i) return; let s = 0; if (DR.i < to && k > DR.i && k <= to) s = -h; if (DR.i > to && k >= to && k < DR.i) s = h; w.style.transform = s ? `translateY(${s}px)` : ''; w.style.transition = 'transform .12s'; });
+}
+function dragEnd() {
+  document.removeEventListener('pointermove', dragMove);
+  if (!DR) return;
+  const { i, to, dx } = DR; DR = null;
+  if (to === i && Math.abs(dx || 0) > 40) return sangria(i, dx > 0 ? 1 : -1);
+  if (to !== i) {
+    const it = S.edit.items, n = bloque(i), blk = it.splice(i, n), dest = to > i ? Math.max(i, to - n + 1) : to;
+    it.splice(dest, 0, ...blk);
+    if (blk.length && dest === 0 && blk[0].l) blk.forEach(x => { x.l = Math.max(0, (x.l || 0) - blk[0].l); if (!x.l) delete x.l; });
+    changed();
+  }
+  rItems();
+}
+function itemKey(ev, ta, i) {
+  if (ev.key === 'Tab') { ev.preventDefault(); sangria(i, ev.shiftKey ? -1 : 1); return; }
+  if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing) return;
+  const v = ta.value, NL = String.fromCharCode(10), fin = ta.selectionStart === v.length && ta.selectionEnd === v.length;
+  if (!v.trim()) { ev.preventDefault(); return; }
+  if (fin && v.slice(-1) === NL) {
+    ev.preventDefault();
+    ta.value = v.replace(/\s+$/, ''); S.edit.items[i].t = ta.value; changed();
+    addItem(i + 1, S.edit.items[i].l || 0);
+  }
+}
+/* Sangría de un ítem (sub-ítem): Tab / Mayús+Tab en el PC, o arrastrar la manilla a la derecha / izquierda */
+function bloque(i) { const it = S.edit.items, l = it[i].l || 0; let j = i + 1; while (j < it.length && (it[j].l || 0) > l) j++; return j - i; }
+function sangria(i, d) {
+  const it = S.edit.items, x = it[i], prev = i > 0 ? (it[i - 1].l || 0) : -1;
+  const nl = Math.max(0, Math.min(3, (x.l || 0) + d, prev + 1));
+  if (nl === (x.l || 0)) return;
+  const n = bloque(i), dl = nl - (x.l || 0);
+  for (let k = i; k < i + n; k++) { const v = Math.max(0, Math.min(3, (it[k].l || 0) + dl)); if (v) it[k].l = v; else delete it[k].l; }
+  const pos = getSelPos(i); rItems(); changed(); setSelPos(i, pos);
+}
+function getSelPos(i) { const t = document.querySelectorAll('#items .itx')[i]; return t && document.activeElement === t ? t.selectionStart : null; }
+function setSelPos(i, p) { if (p == null) return; const t = document.querySelectorAll('#items .itx')[i]; if (t) { t.focus(); t.setSelectionRange(p, p); } }
+function rItems() { $('#items').innerHTML = itemsHtml(); document.querySelectorAll('#items .icom, #items .itx').forEach(grow); }
+function addCom(i) { S.edit.items[i].c = ''; rItems(); const t = document.querySelector(`#items .icom[data-i="${i}"]`); if (t) t.focus(); }
+function comBlur(i) { const x = S.edit && S.edit.items[i]; if (x && x.c != null && !String(x.c).trim()) { delete x.c; rItems(); changed(); } }
+function tick(i) {
+  const it = S.edit.items, n = bloque(i), v = !it[i].ok;
+  for (let k = i; k < i + n; k++) it[k].ok = v;
+  // agrupa en bloques (ítem principal + sus sub-ítems) y deja al final los bloques marcados
+  const bl = []; it.forEach(x => { if (!(x.l || 0) || !bl.length) bl.push([x]); else bl[bl.length - 1].push(x); });
+  S.edit.items = [].concat(...bl.filter(b => !b[0].ok), ...bl.filter(b => b[0].ok));
+  rItems(); changed();
+}
+function addItem(at, lv) {
+  S.edit.items = S.edit.items || [];
+  const i = at == null ? S.edit.items.length : at;
+  S.edit.items.splice(i, 0, lv ? { t: '', ok: false, l: lv } : { t: '', ok: false });
+  rItems(); changed();
+  const ins = document.querySelectorAll('#items .item .itx'); if (ins[i]) ins[i].focus();
+}
+function rmItem(i) { S.edit.items.splice(i, 1); rItems(); changed(); }
+
+function photosHtml() {
+  return (S.edit.photos || []).map(id => `<div class="pt" onclick="viewPhoto('${id}')">${S.photo[id] ? `<img src="${S.photo[id]}" alt="Foto">` : '<i class="ti ti-photo"></i>'}</div>`).join('') +
+    (S.uploading ? '<div class="pt"><i class="ti ti-loader-2 spin"></i></div>' : '');
+}
+function rPhotos() { const e = $('#ph'); if (e && S.edit) e.innerHTML = photosHtml(); }
+function loadPhotos() {
+  (S.edit.photos || []).forEach(id => { if (!S.photo[id]) api('getPhoto', id).then(d => { S.photo[id] = d; rPhotos(); }).catch(() => {}); });
+}
+async function addPhotos(files) {
+  const ed = S.edit;
+  for (const f of Array.from(files)) {
+    S.uploading++; rPhotos();
+    try {
+      const d = await resize(f), id = await api('uploadPhoto', d);
+      S.photo[id] = d; ed.photos = (ed.photos || []).concat(id);
+      if (S.edit === ed) changed(); else { Q.set(ed.id, ed); flush(); }
+    } catch (e) { toast('No se pudo subir la foto: ' + errMsg(e), 3500); }
+    S.uploading--; rPhotos();
+  }
+}
+/* Escanear: recortar (arrastrando las esquinas), mejorar contraste y leer el texto con Google Drive */
+let SC = null;
+function scanFile(f) {
+  if (!f) return;
+  const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => {
+    const s = Math.min(1, 2000 / Math.max(img.width, img.height)), W = Math.round(img.width * s), H = Math.round(img.height * s);
+    const src = document.createElement('canvas'); src.width = W; src.height = H; src.getContext('2d').drawImage(img, 0, 0, W, H); URL.revokeObjectURL(u);
+    const m = Math.round(Math.min(W, H) * 0.06);
+    SC = { src, W, H, p: [[m, m], [W - m, m], [W - m, H - m], [m, H - m]], drag: -1, mejorar: true };
+    sheet(`<h3>Escanear documento</h3><p>Arrastra las 4 esquinas al borde de la hoja.</p><div class="scanv"><canvas id="scc"></canvas></div>
+      <div class="chp" style="justify-content:center"><button id="scm" class="on" onclick="SC.mejorar=!SC.mejorar;this.classList.toggle('on',SC.mejorar)"><i class="ti ti-contrast"></i>Mejorar contraste</button></div>
+      <button class="btn pri wide" style="justify-content:center" onclick="scanOk()"><i class="ti ti-scan"></i>Guardar y leer el texto</button>
+      <button class="btn wide" style="justify-content:center" onclick="closeSheet();SC=null">Cancelar</button>`);
+    scanDraw(); scanEvents();
+  };
+  img.onerror = () => toast('No se pudo abrir la imagen');
+  img.src = u;
+}
+function scanDraw() {
+  const c = $('#scc'); if (!c || !SC) return;
+  const k = Math.min(1, 900 / Math.max(SC.W, SC.H)); c.width = Math.round(SC.W * k); c.height = Math.round(SC.H * k); SC.k = k;
+  const g = c.getContext('2d'); g.drawImage(SC.src, 0, 0, c.width, c.height);
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.rect(0, 0, c.width, c.height);
+  SC.p.forEach((q, i) => i ? g.lineTo(q[0] * k, q[1] * k) : g.moveTo(q[0] * k, q[1] * k)); g.closePath(); g.fill('evenodd');
+  g.strokeStyle = '#7cb342'; g.lineWidth = 3; g.beginPath(); SC.p.forEach((q, i) => i ? g.lineTo(q[0] * k, q[1] * k) : g.moveTo(q[0] * k, q[1] * k)); g.closePath(); g.stroke();
+  SC.p.forEach(q => { g.beginPath(); g.arc(q[0] * k, q[1] * k, 13, 0, 7); g.fillStyle = '#fff'; g.fill(); g.stroke(); });
+}
+function scanEvents() {
+  const c = $('#scc');
+  const pos = e => { const r = c.getBoundingClientRect(), f = c.width / r.width / SC.k; return [(e.clientX - r.left) * f, (e.clientY - r.top) * f]; };
+  c.onpointerdown = e => { const [x, y] = pos(e); let b = -1, bd = 1e9; SC.p.forEach((q, i) => { const d = Math.hypot(q[0] - x, q[1] - y); if (d < bd) { bd = d; b = i; } }); if (bd < 80 / SC.k) { SC.drag = b; c.setPointerCapture(e.pointerId); } };
+  c.onpointermove = e => { if (SC.drag < 0) return; const [x, y] = pos(e); SC.p[SC.drag] = [Math.max(0, Math.min(SC.W, x)), Math.max(0, Math.min(SC.H, y))]; scanDraw(); };
+  c.onpointerup = c.onpointercancel = () => { SC.drag = -1; };
+}
+/* Endereza la hoja: lleva el cuadrilátero marcado a un rectángulo (transformación de perspectiva) */
+function scanWarp() {
+  const [a, b, c2, d] = SC.p, dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const w = Math.round(Math.max(dist(a, b), dist(d, c2))), h = Math.round(Math.max(dist(a, d), dist(b, c2)));
+  const sx = SC.src.getContext('2d').getImageData(0, 0, SC.W, SC.H), out = document.createElement('canvas'); out.width = w; out.height = h;
+  const og = out.getContext('2d'), od = og.createImageData(w, h);
+  // homografía rectángulo → cuadrilátero
+  const H = homog([[0, 0], [w, 0], [w, h], [0, h]], SC.p);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const z = H[6] * x + H[7] * y + 1, u = (H[0] * x + H[1] * y + H[2]) / z, v = (H[3] * x + H[4] * y + H[5]) / z;
+    const xi = u | 0, yi = v | 0, o = (y * w + x) * 4;
+    if (xi < 0 || yi < 0 || xi >= SC.W || yi >= SC.H) { od.data[o] = od.data[o + 1] = od.data[o + 2] = 255; od.data[o + 3] = 255; continue; }
+    const s = (yi * SC.W + xi) * 4; od.data[o] = sx.data[s]; od.data[o + 1] = sx.data[s + 1]; od.data[o + 2] = sx.data[s + 2]; od.data[o + 3] = 255;
+  }
+  if (SC.mejorar) {
+    // gris + estiramiento de contraste (deja el papel blanco y el texto oscuro)
+    const hist = new Array(256).fill(0), D = od.data;
+    for (let i = 0; i < D.length; i += 4) { const g = (D[i] * 0.3 + D[i + 1] * 0.59 + D[i + 2] * 0.11) | 0; D[i] = g; hist[g]++; }
+    const tot = w * h; let acc = 0, lo = 0, hi = 255;
+    for (let i = 0; i < 256; i++) { acc += hist[i]; if (acc < tot * 0.02) lo = i; if (acc < tot * 0.9) hi = i; }
+    const sc = 255 / Math.max(1, hi - lo);
+    for (let i = 0; i < D.length; i += 4) { const g = Math.max(0, Math.min(255, (D[i] - lo) * sc)); D[i] = D[i + 1] = D[i + 2] = g; }
+  }
+  og.putImageData(od, 0, 0);
+  const k = Math.min(1, 1800 / Math.max(w, h)); if (k < 1) { const r = document.createElement('canvas'); r.width = Math.round(w * k); r.height = Math.round(h * k); r.getContext('2d').drawImage(out, 0, 0, r.width, r.height); return r; }
+  return out;
+}
+function homog(s, d) {
+  // resuelve 8 incógnitas (Gauss) para la homografía que lleva los puntos s a d
+  const A = [], B = [];
+  for (let i = 0; i < 4; i++) { const [x, y] = s[i], [u, v] = d[i]; A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); B.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); B.push(v); }
+  for (let c = 0; c < 8; c++) {
+    let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[p][c])) p = r;
+    [A[c], A[p]] = [A[p], A[c]]; [B[c], B[p]] = [B[p], B[c]];
+    for (let r = 0; r < 8; r++) { if (r === c) continue; const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; B[r] -= f * B[c]; }
+  }
+  return B.map((b, i) => b / A[i][i]);
+}
+async function scanOk() {
+  const ed = S.edit; if (!SC || !ed) return;
+  const cv = scanWarp(), data = cv.toDataURL('image/jpeg', 0.85); SC = null;
+  busySheet('Guardando y leyendo el texto…');
+  try {
+    const id = await api('uploadPhoto', data);
+    S.photo[id] = data; ed.photos = (ed.photos || []).concat(id);
+    if (S.edit === ed) { changed(); rPhotos(); }
+    let txt = '';
+    try { txt = await api('ocrPhoto', id); } catch (e) { closeSheet(); return toast('Foto guardada, pero no se pudo leer el texto: ' + errMsg(e), 4500); }
+    closeSheet();
+    if (!txt) return toast('Foto guardada. No se encontró texto legible.', 3500);
+    ed.text = (ed.text ? ed.text.replace(/\s*$/, '') + String.fromCharCode(10, 10) : '') + txt;
+    if (S.edit === ed) { const t = $('#tx'); if (t) { t.value = ed.text; grow(t); } changed(); }
+    toast('Texto agregado a la nota · revísalo, la lectura puede tener errores', 4000);
+  } catch (e) { closeSheet(); toast('No se pudo escanear: ' + errMsg(e), 4000); }
+}
+function resize(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => rej(new Error('imagen no válida'));
+    img.src = u;
+  });
+}
+function viewPhoto(id) {
+  sheet(`${S.photo[id] ? `<img class="photo-big" src="${S.photo[id]}" alt="Foto">` : '<div class="load"><i class="ti ti-loader-2 spin"></i> Cargando…</div>'}
+    <div class="acts"><button class="btn dan" onclick="rmPhoto('${id}')"><i class="ti ti-trash"></i>Quitar foto</button><span style="flex:1"></span><button class="btn" onclick="closeSheet()">Cerrar</button></div>`);
+}
+async function rmPhoto(id) {
+  closeSheet();
+  if (!(await confirmar('¿Quitar esta foto?', 'Se enviará a la papelera de Drive.', 'Quitar'))) return;
+  S.edit.photos = S.edit.photos.filter(x => x !== id); rPhotos(); changed();
+}
+
+function remHtml() {
+  const r = S.edit.reminder;
+  if (!r) return '';
+  const past = new Date(r) < new Date();
+  return `<div class="remrow${past ? ' past' : ''}" onclick="remSheet()"><i class="ti ti-bell"></i><div><div>${past ? 'Recordatorio vencido' : 'Recordarme'}</div><div class="sub">${fmtRem(r)}</div></div>
+    <button class="ib sm" onclick="event.stopPropagation();setRem(null)" aria-label="Quitar recordatorio"><i class="ti ti-x"></i></button></div>`;
+}
+function setRem(iso) { S.edit.reminder = iso; $('#rm').innerHTML = remHtml(); changed(); if (iso) toast('Recordatorio: ' + fmtRem(iso)); }
+const toLocal = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+const QUICK = [
+  ['En 1 hora', () => { const d = new Date(); d.setMinutes(d.getMinutes() + 60, 0, 0); return d; }],
+  ['Mañana 08:00', () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); return d; }],
+  ['Lunes 08:00', () => { const d = new Date(); d.setDate(d.getDate() + (((1 - d.getDay() + 7) % 7) || 7)); d.setHours(8, 0, 0, 0); return d; }]
+];
+function remSheet() {
+  const cur = S.edit.reminder ? new Date(S.edit.reminder) : QUICK[1][1]();
+  sheet(`<h3>Recordatorio</h3><div class="chips">${QUICK.map((x, i) => `<button class="btn" onclick="closeSheet();setRem(QUICK[${i}][1]().toISOString())">${x[0]}</button>`).join('')}</div>
+    <label class="lbl" for="rdt">Otra fecha y hora</label><input id="rdt" type="datetime-local" class="inp" value="${toLocal(cur)}">
+    <div class="acts">${S.edit.reminder ? '<button class="btn dan" onclick="closeSheet();setRem(null)">Quitar</button>' : ''}<span style="flex:1"></span>
+      <button class="btn" onclick="closeSheet()">Cancelar</button><button class="btn pri" onclick="remOk()">Guardar</button></div>
+    <p class="hint">Te llegará un aviso de Google Calendar en el celular.</p>`);
+}
+function remOk() { const v = $('#rdt').value; if (!v) return toast('Elige fecha y hora'); closeSheet(); setRem(new Date(v).toISOString()); }
+
+function pickCat() {
+  sheet(`<h3>Guardar en…</h3><div id="pk">${pkTree(null, 0)}</div>
+    <div class="row acc" onclick="pkNew(null)"><i class="ti ti-folder-plus ic"></i><span class="nm">Nueva categoría principal</span></div>`);
+}
+function pkTree(pid, l) {
+  return kids(pid).map(c => `<div class="row${S.edit.cat === c.id ? ' sel' : ''}" style="padding-left:${8 + l * 20}px" onclick="setCat('${c.id}')">
+    ${fic(c.id)}<span class="nm">${esc(c.name)}</span>${S.edit.cat === c.id ? '<i class="ti ti-check"></i>' : ''}
+    <button class="ib sm" onclick="event.stopPropagation();pkNew('${c.id}')" aria-label="Crear subcategoría"><i class="ti ti-folder-plus"></i></button></div>` + pkTree(c.id, l + 1)).join('');
+}
+function setCat(id) { S.edit.cat = id; S.lastCat = id; remember(); closeSheet(); $('#cpath').textContent = path(id); $('#cfi').style.color = catColor(id); rItems(); changed(); }
+async function pkNew(pid) { const c = await createCatFlow(pid); if (c) setCat(c.id); else pickCat(); }
+
+async function delNote() {
+  const ed = S.edit;
+  if (ed.trashed) {
+    if (!(await confirmar('¿Borrar para siempre?', 'Se borra la nota, sus fotos y su recordatorio. No se puede deshacer.', 'Borrar'))) return;
+    Q.delete(ed.id); S.all = S.all.filter(n => n.id !== ed.id); vis(); S.edit = null; history.back();
+    return api('deleteNote', ed.id).then(() => toast('Nota borrada para siempre')).catch(e => toast('No se pudo borrar en Drive: ' + errMsg(e), 4000));
+  }
+  if (isEmpty(ed) && !S.all.some(n => n.id === ed.id)) { Q.delete(ed.id); S.edit = null; return history.back(); }
+  ed.trashed = new Date().toISOString(); upsert(Object.assign({}, ed)); changed();
+  history.back(); toastDeshacer('Nota movida a la papelera', [ed.id], { trashed: null });
+}
+function toastDeshacer(msg, ids, cambio) {
+  const t = $('#toast'); t.innerHTML = esc(msg) + ' · <u style="cursor:pointer">Deshacer</u>'; t.classList.add('on');
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.classList.remove('on'); t.onclick = null; }, 6000);
+  t.onclick = () => { t.onclick = null; t.classList.remove('on'); masivo(ids, cambio, 'Listo, deshecho'); };
+}
+async function masivo(ids, changes, msg) {
+  try { const out = await api('bulkUpdate', ids, changes); out.forEach(upsert); keepScroll(render); if (msg) toast(msg); }
+  catch (e) { toast('No se pudo: ' + errMsg(e), 4000); }
+}
+async function toggleArch() {
+  const ed = S.edit; ed.archived = !ed.archived; upsert(Object.assign({}, ed)); changed();
+  if (ed.archived) { history.back(); toastDeshacer('Nota archivada', [ed.id], { archived: false }); }
+  else { $('#arcb').classList.remove('on'); toast('Nota devuelta a su categoría'); }
+}
+
+function dictar() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const tip = () => { toast('Usa el micrófono del teclado del celular para dictar', 4500); const t = $('#tx'); if (t) t.focus(); };
+  if (!SR) return tip();
+  try {
+    const r = new SR(); r.lang = 'es-CL'; r.interimResults = false;
+    r.onstart = () => toast('Escuchando… habla ahora', 6000);
+    r.onerror = tip;
+    r.onresult = e => {
+      const t = Array.from(e.results).map(x => x[0].transcript).join(' '), ta = $('#tx');
+      if (!ta || !S.edit) return;
+      S.edit.text = (S.edit.text ? S.edit.text.replace(/\s*$/, ' ') : '') + t;
+      ta.value = S.edit.text; grow(ta); changed();
+    };
+    r.start();
+  } catch (e) { tip(); }
+}
+
+// ── compartir PDF ──
+const hasContent = n => !isEmpty(Object.assign({}, n, { reminder: null }));
+const PDF = { key: '', file: null };
+async function getPdfFile() {
+  const n = clean(S.edit), key = JSON.stringify(n);
+  if (PDF.key === key && PDF.file) return PDF.file;
+  const d = await api('getPdf', n);
+  const bin = atob(d.b64), u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  PDF.key = key; PDF.file = new File([u8], d.name, { type: 'application/pdf' });
+  return PDF.file;
+}
+function busySheet(t) { sheet(`<div class="load" style="padding:30px 0"><i class="ti ti-loader-2 spin"></i> ${esc(t)}</div>`); }
+async function sharePdf(mode) {
+  if (!hasContent(S.edit)) return toast('La nota está vacía');
+  busySheet('Generando PDF…');
+  let f;
+  try { f = await getPdfFile(); } catch (e) { closeSheet(); return toast('No se pudo generar el PDF: ' + errMsg(e), 4000); }
+  // El navegador exige un toque nuevo para compartir/descargar, por eso se muestra un botón.
+  sheet(`<h3>${esc(f.name)}</h3><p>PDF listo (${Math.max(1, Math.round(f.size / 1024))} KB).</p>
+    <div class="acts">${mode === 'wa'
+      ? '<button class="btn pri" style="flex:1;justify-content:center;background:#1d9e75;border-color:#1d9e75" onclick="waGo()"><i class="ti ti-brand-whatsapp"></i>Enviar por WhatsApp</button>'
+      : '<button class="btn pri" style="flex:1;justify-content:center" onclick="closeSheet();download()"><i class="ti ti-download"></i>Descargar</button>'}</div>`);
+}
+function download() {
+  const f = PDF.file; if (!f) return;
+  const u = URL.createObjectURL(f), a = document.createElement('a');
+  a.href = u; a.download = f.name; a.target = '_self';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+  toast('PDF descargado');
+}
+async function waGo() {
+  const f = PDF.file; if (!f) return;
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      await navigator.share({ files: [f], title: f.name });
+      closeSheet(); return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') { closeSheet(); return; } }
+  // El celular no permitió compartir directo: se descarga y se abre WhatsApp para adjuntarlo.
+  download();
+  sheet(`<h3>PDF descargado</h3><p>Abre WhatsApp, elige el chat y adjunta el PDF con el clip (📎 › Documento). Está en Descargas.</p>
+    <div class="acts"><button class="btn" onclick="closeSheet()">Cerrar</button><span style="flex:1"></span>
+    <a class="btn pri" style="text-decoration:none;background:#1d9e75;border-color:#1d9e75" href="https:\/\/wa.me/" target="_blank" rel="noopener" onclick="closeSheet()"><i class="ti ti-brand-whatsapp"></i>Abrir WhatsApp</a></div>`);
+}
+function mailSheet() {
+  if (!hasContent(S.edit)) return toast('La nota está vacía');
+  let last = ''; try { last = localStorage.getItem('bn_mail') || ''; } catch (e) {}
+  sheet(`<h3>Enviar PDF por correo</h3><label class="lbl" for="mto">Para</label>
+    <input id="mto" class="inp" type="email" inputmode="email" autocomplete="email" placeholder="nombre@arauco.com" value="${esc(last)}" onkeydown="if(event.key==='Enter')mailGo()">
+    <div class="acts"><span style="flex:1"></span><button class="btn" onclick="closeSheet()">Cancelar</button><button class="btn pri" onclick="mailGo()"><i class="ti ti-send"></i>Enviar</button></div>
+    <p class="hint">Se envía desde tu Gmail con el PDF adjunto.</p>`);
+  setTimeout(() => { const i = $('#mto'); if (i && !i.value) i.focus(); }, 60);
+}
+async function mailGo() {
+  const to = $('#mto').value.trim();
+  if (!/^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/.test(to)) return toast('Revisa el correo');
+  try { localStorage.setItem('bn_mail', to); } catch (e) {}
+  busySheet('Enviando…');
+  try { await api('mailPdf', clean(S.edit), to); closeSheet(); toast('PDF enviado a ' + to, 3500); }
+  catch (e) { closeSheet(); toast('No se pudo enviar: ' + errMsg(e), 4500); }
+}
+
+// ── guardado automático ──
+const Q = new Map(); let tmr = null, busy = false, lastErr = false;
+const isEmpty = n => !String(n.title || '').trim() && !String(n.text || '').trim() && !(n.items || []).some(i => String(i.t).trim()) && !(n.photos || []).length && !n.reminder;
+const clean = n => ({ id: n.id, title: n.title, text: n.text, items: n.items, archived: !!n.archived, trashed: n.trashed || null, cat: n.cat, pinned: n.pinned, photos: n.photos, reminder: n.reminder });
+function changed() { const tb = $('#tplb'); if (tb && !isEmpty(S.edit)) { tb.remove(); delete S.edit._nueva; } clearTimeout(lkT); lkT = setTimeout(rLinks, 400); Q.set(S.edit.id, S.edit); status(); clearTimeout(tmr); tmr = setTimeout(flush, 1500); }
+function upsert(n) { const i = S.all.findIndex(x => x.id === n.id); if (i >= 0) S.all[i] = n; else S.all.push(n); vis(); }
+async function flush() {
+  clearTimeout(tmr); tmr = null;
+  if (busy) { tmr = setTimeout(flush, 600); return; }
+  const ed = Q.values().next().value;
+  if (!ed) return;
+  Q.delete(ed.id);
+  if (isEmpty(ed) && !S.all.some(n => n.id === ed.id)) return flush();
+  busy = true; status();
+  try {
+    const n = await api('saveNote', clean(ed));
+    upsert(n); ed.fileId = n.fileId; ed.eventId = n.eventId; ed.updated = n.updated; lastErr = false;
+  } catch (e) {
+    if (!Q.has(ed.id)) Q.set(ed.id, ed);
+    busy = false; lastErr = true; status();
+    toast('No se pudo guardar (' + errMsg(e) + '). Reintento en 5 s', 4000);
+    tmr = setTimeout(flush, 5000); return;
+  }
+  busy = false; status();
+  if (Q.size && !tmr) tmr = setTimeout(flush, 300);
+}
+function status() {
+  const e = $('#st'); if (!e || !S.edit) return;
+  const mine = Q.has(S.edit.id);
+  if (lastErr && mine) { e.className = 'st err'; e.innerHTML = '<i class="ti ti-alert-triangle"></i> Sin guardar'; }
+  else if (busy || mine) { e.className = 'st'; e.innerHTML = '<i class="ti ti-loader-2 spin"></i> Guardando…'; }
+  else if (S.notes.some(n => n.id === S.edit.id)) { e.className = 'st ok'; e.innerHTML = '<i class="ti ti-cloud-check"></i> Guardado en Drive'; }
+  else { e.className = 'st'; e.textContent = 'Nota nueva'; }
+}
+function leaveNote() {
+  const ed = S.edit; S.edit = null;
+  if (!ed) return;
+  if (isEmpty(ed) && !S.all.some(n => n.id === ed.id)) { Q.delete(ed.id); return; }
+  if (Q.has(ed.id)) { upsert(Object.assign({}, ed, { updated: new Date().toISOString() })); flush(); }
+}
+window.addEventListener('beforeunload', e => { if (Q.size) { flush(); e.preventDefault(); e.returnValue = ''; } });
+
+// ── hojas (diálogos) ──
+function sheet(html) {
+  closeSheet();
+  const o = document.createElement('div');
+  o.className = 'ov'; o.id = 'ov';
+  o.onclick = e => { if (e.target === o) closeSheet(); };
+  o.innerHTML = `<div class="sh">${html}</div>`;
+  document.body.appendChild(o);
+}
+function closeSheet() { const o = $('#ov'); if (o) o.remove(); }
+function ask(title, val, ok) {
+  return new Promise(res => {
+    window._ask = res;
+    sheet(`<h3>${esc(title)}</h3><input id="askv" class="inp" value="${esc(val || '')}" maxlength="80" onkeydown="if(event.key==='Enter')askOk()">
+      <div class="acts"><span style="flex:1"></span><button class="btn" onclick="closeSheet();_ask(null)">Cancelar</button><button class="btn pri" onclick="askOk()">${esc(ok || 'Aceptar')}</button></div>`);
+    setTimeout(() => { const i = $('#askv'); if (i) { i.focus(); i.select(); } }, 60);
+  });
+}
+function askOk() { const v = $('#askv').value.trim(); if (!v) return toast('Escribe un nombre'); closeSheet(); _ask(v); }
+function confirmar(title, text, ok) {
+  return new Promise(res => {
+    window._cf = res;
+    sheet(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="acts"><span style="flex:1"></span><button class="btn" onclick="closeSheet();_cf(false)">Cancelar</button><button class="btn pri" onclick="closeSheet();_cf(true)">${esc(ok)}</button></div>`);
+  });
+}
+
+// ── inicio ──
+const VERSION = '2.3';
+function vis() { S.notes = S.all.filter(n => !n.trashed && !n.archived); }
+function applyData(d) { S.cats = d.cats || []; S.all = d.notes || []; vis(); S.links = d.links || []; S.habits = d.habits || []; S.log = d.log || {}; }
+function openFromUrl() {
+  try {
+    const q = new URLSearchParams(location.search), id = q.get('nota');
+    if (id) { history.replaceState({ d: 0 }, '', location.pathname); if (S.all.some(n => n.id === id)) openNote(id); return; }
+    if (q.has('text') || q.has('url') || q.has('title')) { history.replaceState({ d: 0 }, '', location.pathname); fromShare(q.get('title'), q.get('text'), q.get('url')); return; }
+    if (q.has('compartido')) { history.replaceState({ d: 0 }, '', location.pathname); if (q.get('compartido') === 'error') toast('No se pudo recibir lo compartido', 4000); else leerCompartido(); return; }
+    if (q.has('nueva')) { history.replaceState({ d: 0 }, '', location.pathname); atajo(q.get('nueva')); return; }
+    const pend = localStorage.getItem('nt_share');
+    if (pend) { localStorage.removeItem('nt_share'); const p = JSON.parse(pend); fromShare(p.title, p.text, p.url); }
+  } catch (e) {}
+}
+/* Compartir desde otra app (menú Compartir de Android) → nota nueva ya rellenada */
+/* Accesos directos del ícono (mantener presionado el ícono de Notes) */
+function atajo(k) {
+  newNote();
+  if (k === 'lista') { addItem(); return; }
+  if (k === 'dictar') { setTimeout(dictar, 300); return; }
+  if (k === 'escanear') {
+    sheet(`<h3>Escanear documento</h3><p>Toma una foto de la hoja; después ajustas las esquinas.</p>
+      <button class="btn pri wide" style="justify-content:center" onclick="closeSheet();$('#scan').click()"><i class="ti ti-camera"></i>Tomar foto</button>
+      <button class="btn wide" style="justify-content:center" onclick="closeSheet()">Cancelar</button>`);
+  }
+}
+/* Archivos compartidos desde otra app: los deja el service worker en la caché "notes-share" */
+async function leerCompartido() {
+  try {
+    const c = await caches.open('notes-share'), r = await c.match('./_compartido/meta');
+    if (!r) return;
+    const meta = await r.json(), files = [];
+    for (const f of meta.files || []) { const x = await c.match(f.key); if (x) files.push(new File([await x.blob()], f.name, { type: f.type })); }
+    for (const k of await c.keys()) await c.delete(k);
+    fromShare(meta.title, meta.text, meta.url, files);
+  } catch (e) { toast('No se pudo leer lo compartido: ' + errMsg(e), 4000); }
+}
+async function adjuntar(ed, files) {
+  const fotos = files.filter(f => /^image\//.test(f.type)), otros = files.filter(f => !/^image\//.test(f.type));
+  if (fotos.length) await addPhotos(fotos);
+  for (const f of otros) {
+    if (f.size > 20 * 1048576) { toast(f.name + ' pesa más de 20 MB, no se adjuntó', 4000); continue; }
+    toast('Subiendo ' + f.name + '…', 8000);
+    try {
+      const data = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ko(new Error('no se pudo leer')); r.readAsDataURL(f); });
+      const a = await api('uploadFile', data, f.name);
+      const NL = String.fromCharCode(10);
+      ed.text = (ed.text ? ed.text.replace(/\s*$/, '') + NL + NL : '') + '📎 ' + a.name + ': ' + a.url;
+      if (S.edit === ed) { const t = $('#tx'); if (t) { t.value = ed.text; grow(t); } changed(); } else { Q.set(ed.id, ed); flush(); }
+      toast('Adjunto guardado en Drive: ' + a.name);
+    } catch (e) { toast('No se pudo subir ' + f.name + ': ' + errMsg(e), 4500); }
+  }
+}
+function fromShare(title, text, url, files) {
+  files = files || [];
+  title = String(title || '').trim(); text = String(text || '').trim(); url = String(url || '').trim();
+  if (url && text.indexOf(url) < 0) text = text ? text + String.fromCharCode(10) + url : url;
+  if (!title) {
+    const l = text.split(String.fromCharCode(10)).map(x => x.trim()).filter(x => x && !/^https?:/i.test(x))[0] || '';
+    title = l.length > 80 ? l.slice(0, 77) + '…' : l;
+    if (!title && text) { try { title = new URL(text.match(/https?:\S+/)[0]).hostname.replace(/^www\./, ''); } catch (e) {} }
+  }
+  if (!title && files.length) title = files.length === 1 ? files[0].name.replace(/\.[a-z0-9]{1,5}$/i, '') : files.length + ' archivos compartidos';
+  if (!text && !title && !files.length) return;
+  if (!files.length && !S.comoNota && esSoloLink(text)) { pvShare(title, text); return; }
+  newNote();
+  S.edit.title = title; S.edit.text = text;
+  if (files.length) setTimeout(() => adjuntar(S.edit, files), 200);
+  render();
+  setTimeout(() => { grow($('#tx')); const t = $('#tx'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 60);
+  changed();
+  toast('Nota creada con lo compartido · elige la categoría arriba', 3500);
+}
+// Diagnóstico de compartir: guarda la última dirección con datos con que se abrió la app
+try { if (location.search) localStorage.setItem('nt_launch', new Date().toLocaleString('es-CL') + ' · ' + location.href.replace(location.origin, '')); } catch (e) {}
+function init() {
+  if (!window.__mockApi && (!CFG.url || !CFG.key)) {
+    try { const q = new URLSearchParams(location.search); if (q.has('text') || q.has('url')) { localStorage.setItem('nt_share', JSON.stringify({ title: q.get('title'), text: q.get('text'), url: q.get('url') })); history.replaceState({ d: 0 }, '', location.pathname); } } catch (e) {}
+    S.view = { v: 'setup' }; render(); return;
+  }
+  let cached = null;
+  try { cached = JSON.parse(localStorage.getItem('nt_cache') || 'null'); } catch (e) {}
+  if (cached && cached.cats) { applyData(cached); render(); openFromUrl(); }
+  else $('#app').innerHTML = '<div class="load"><i class="ti ti-loader-2 spin"></i> Cargando notas…</div>';
+  loadAll().then(d => {
+    applyData(d);
+    if (S.view.v !== 'note') render();
+    if (!cached) openFromUrl();
+  }).catch(e => {
+    if (cached && cached.cats) return toast('Sin conexión: estás viendo la última copia guardada', 4500);
+    $('#app').innerHTML = `<div class="empty">No se pudieron cargar las notas:<br>${esc(errMsg(e))}<br><br><button class="btn" onclick="init()">Reintentar</button> <button class="btn" onclick="S.view={v:'setup'};render()">Revisar conexión</button></div>`;
+  });
+}
+function vSetup() {
+  return `<div class="top"><h1>Notes</h1></div>
+    <div style="text-align:center;margin:8px 0 4px"><img src="icons/icon-192.png" width="84" height="84" alt="" style="border-radius:20px"></div>
+    <p style="color:var(--tx2);line-height:1.5;margin:6px 4px 4px">Conecta la app con tus notas de Google Drive. Se pide una sola vez en este celular.</p>
+    <label class="lbl" for="cu">URL de la API (termina en /exec)</label>
+    <input id="cu" class="inp" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(CFG.url)}">
+    <label class="lbl" for="ck">Clave</label>
+    <input id="ck" class="inp" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="La que te dio crearClave()" onkeydown="if(event.key==='Enter')connect()">
+    <div class="acts"><button id="cbtn" class="btn pri" style="flex:1;justify-content:center" onclick="connect()"><i class="ti ti-plug-connected"></i>Conectar</button></div>
+    <p class="hint">La clave queda guardada solo en este celular. Si la pierdes, ejecuta cambiarClave() en Apps Script y conéctate otra vez.</p>`;
+}
+async function connect() {
+  const url = $('#cu').value.trim(), key = $('#ck').value.trim();
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) return toast('Revisa la URL: debe empezar con https://script.google.com/macros/s/ y terminar en /exec', 4500);
+  if (key.length < 16) return toast('Escribe la clave completa');
+  const prev = { url: CFG.url, key: CFG.key }, btn = $('#cbtn');
+  CFG.url = url; CFG.key = key; btn.innerHTML = '<i class="ti ti-loader-2 spin"></i> Conectando…';
+  try {
+    const d = await loadAll();
+    try { localStorage.setItem('nt_url', url); localStorage.setItem('nt_key', key); } catch (e) {}
+    applyData(d); S.stack = []; S.view = { v: 'home' }; render(); toast('Conectado a tus notas');
+    api('setAppUrl', location.origin + location.pathname).catch(() => {});
+  } catch (e) {
+    CFG.url = prev.url; CFG.key = prev.key;
+    btn.innerHTML = '<i class="ti ti-plug-connected"></i>Conectar';
+    toast('No se pudo conectar: ' + errMsg(e), 5000);
+  }
+}
+function settings() {
+  const u = CFG.url ? CFG.url.replace(/^https:\/\/script\.google\.com\/macros\/s\//, '').slice(0, 10) + '…' : 'vista previa';
+  const lz = (function () { try { return localStorage.getItem('nt_launch') || 'ninguna aún'; } catch (e) { return '—'; } })();
+  const fa = fsActual();
+  sheet(`<h3>Ajustes</h3><div class="sec" style="margin:4px 0 0">Tamaño de letra</div><div class="fsr">${FS.map(([f, t], i) => `<button data-f="${f}" class="${f === fa ? 'on' : ''}" onclick="setFs('${f}')"><span style="font-size:${15 + i * 3}px;font-weight:600">Aa</span><small>${t}</small></button>`).join('')}</div><p>Conectado a la API <b>${esc(u)}</b> · versión ${VERSION}</p><p class="hint" style="word-break:break-all">Última apertura con datos: ${esc(decodeURIComponent(lz))}</p>
+    <button class="btn wide" onclick="closeSheet();go({v:'setup'})"><i class="ti ti-plug"></i>Cambiar URL o clave</button>
+    <button class="btn wide" onclick="exportar()"><i class="ti ti-file-zip"></i>Exportar todo (respaldo .zip)</button>
+    <button class="btn wide" onclick="closeSheet();location.reload()"><i class="ti ti-refresh"></i>Recargar la app</button>
+    <button class="btn wide dan" onclick="disconnect()"><i class="ti ti-logout"></i>Desconectar este celular</button>
+    <p class="hint">Desconectar borra la clave y la copia local de este celular. Tus notas siguen en Drive.</p>`);
+}
+async function exportar() {
+  busySheet('Armando el respaldo con todas tus notas y fotos…');
+  try {
+    const r = await api('exportZip');
+    sheet(`<h3>Respaldo listo</h3><p>${r.notas} notas y ${r.fotos} fotos · ${String(r.mb).replace('.', ',')} MB.<br>Quedó en tu Drive, en <b>Block de notas › _exportaciones</b> (se guardan los 5 últimos).</p>
+      <a class="btn pri wide" style="justify-content:center;text-decoration:none" href="${esc(r.url)}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i>Abrir en Drive</a>
+      <p class="hint">Dentro van las notas como archivos de texto (.md) por categoría, las fotos y una copia completa en _indice.json.</p>`);
+  } catch (e) { closeSheet(); toast('No se pudo exportar: ' + errMsg(e), 4500); }
+}
+async function disconnect() {
+  closeSheet();
+  if (!(await confirmar('¿Desconectar este celular?', 'Se borran la clave y la copia local. Tus notas siguen en Drive.', 'Desconectar'))) return;
+  try { ['nt_url', 'nt_key', 'nt_cache'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  CFG.url = ''; CFG.key = ''; S.cats = []; S.notes = []; S.all = []; S.links = []; S.stack = []; S.view = { v: 'setup' }; render();
+}
+// Versión de prueba: no se instala ni registra el service worker.
+try { history.replaceState({ d: 0 }, ''); } catch (e) {}
+window.addEventListener('popstate', e => {
+  // Atrás con una hoja abierta o en modo selección: se cierra eso y no se cambia de pantalla.
+  if ($('#ov') || S.sel) { closeSheet(); if (S.sel) { S.sel = null; keepScroll(render); } try { history.pushState({ d: S.stack.length }, ''); } catch (x) {} return; }
+  const d = (e.state && e.state.d) || 0;
+  while (S.stack.length > d) back();
+  if (S.pendTab) { const t = S.pendTab; S.pendTab = null; S.view = { v: t }; S.stack = [{ v: 'home' }]; render(); window.scrollTo(0, 0); }
+});
+init();
+</script>
+</body>
+</html>
+

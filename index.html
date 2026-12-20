@@ -196,6 +196,43 @@ a.row{color:inherit;text-decoration:none}
 .emg button.on{border:2px solid var(--ok)}
 .emin{display:flex;gap:8px;align-items:center;margin:4px 0 10px}
 .emin input{flex:1;min-width:0;height:48px;font-size:24px;border:1px solid var(--bd2);border-radius:10px;padding:0 12px;background:var(--card);color:var(--tx)}
+
+#app.hn{padding-bottom:150px}
+#app.hn .fab{bottom:92px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:center;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+.bnav div{display:flex;max-width:640px;width:100%}
+.bnav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;font-size:.72rem;color:var(--tx3);cursor:pointer;position:relative}
+.bnav button i{font-size:1.6rem;padding:1px 16px;border-radius:14px}
+.bnav button.on{color:var(--ok);font-weight:600}
+.bnav button.on i{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.bnav .bd{position:absolute;top:0;left:calc(50% + 8px);background:var(--dan);color:#fff;font-size:.66rem;font-weight:600;min-width:19px;height:19px;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 2px}
+.tiles button{border:0;border-radius:14px;padding:8px 4px;text-align:center;cursor:pointer;font-size:.76rem;line-height:1.25}
+.tiles b{display:block;font-size:1.45rem;font-weight:600}
+.t1{background:color-mix(in srgb,#7cb342 20%,var(--card));color:var(--ok)}
+.t2{background:color-mix(in srgb,#e3a94a 22%,var(--card));color:var(--warn)}
+.t3{background:color-mix(in srgb,#378add 18%,var(--card));color:var(--ac)}
+.lk{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:8px 4px 8px 8px;margin-bottom:8px}
+.lk .th{width:78px;height:58px;border-radius:10px;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:1.7rem;position:relative;cursor:pointer}
+.lk .th img{width:100%;height:100%;object-fit:cover}
+.lk .th img.fi{position:absolute;right:4px;bottom:4px;width:22px;height:22px;object-fit:contain;background:var(--card);border-radius:5px;padding:2px}
+.lk .bx{flex:1;min-width:0;cursor:pointer}
+.lk h4{margin:0;font-size:1rem;font-weight:600;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.lk .mt{font-size:.8rem;color:var(--tx3);margin-top:3px}
+.lk .old{color:var(--warn)}
+.seg{display:flex;background:var(--bd);border-radius:12px;padding:3px;margin:2px 0 8px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;height:40px;font-size:.92rem;color:var(--tx2);cursor:pointer}
+.seg button.on{background:var(--card);color:var(--tx);font-weight:600}
+.hm{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:4px 0 8px}
+.hm span{aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.72rem;color:var(--tx2)}
+.hm .wd{aspect-ratio:auto;color:var(--tx3)}
+.pg{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.pg .hd{display:flex;align-items:baseline;gap:8px}
+.pg .hd b{flex:1;font-size:1.05rem}
+.pg .hd span{font-size:.8rem;color:var(--tx3)}
+.pg svg{display:block;width:100%;height:64px;margin-top:6px}
+.pg .rc{display:flex;gap:6px 16px;font-size:.82rem;color:var(--tx2);margin-top:6px;flex-wrap:wrap}
+.pg .rc i{color:var(--warn)}
 </style>
 </head>
 <body>
@@ -395,8 +432,9 @@ function render() {
   const v = S.view.v;
   if (v !== 'setup' && S.cats.length) cacheLater();
   $('#app').classList.toggle('nv', v === 'note');
-  $('#app').innerHTML = v === 'cat' ? vCat() : v === 'note' ? vNote() : v === 'rem' ? vRem() : v === 'all' ? vAll() : v === 'arch' ? vArch() : v === 'trash' ? vTrash() : v === 'links' ? vLinks() : v === 'stats' ? vStats() : v === 'diario' ? vDiario() : v === 'habits' ? vHabits() : v === 'setup' ? vSetup() : vHome();
+  $('#app').innerHTML = v === 'cat' ? vCat() : v === 'note' ? vNote() : v === 'rem' ? vRem() : v === 'all' ? vAll() : v === 'arch' ? vArch() : v === 'trash' ? vTrash() : v === 'links' ? vLinks() : v === 'pv' ? vPv() : v === 'prog' ? vProg() : v === 'stats' ? vStats() : v === 'diario' ? vDiario() : v === 'habits' ? vHabits() : v === 'setup' ? vSetup() : vHome();
   if (v === 'note') { grow($('#tx')); document.querySelectorAll('#items .icom, #items .itx').forEach(grow); status(); }
+  const hn = !!TABOF[v] && !S.sel; $('#app').classList.toggle('hn', hn); if (hn) $('#app').insertAdjacentHTML('beforeend', bnav());
   if (S.sel && v !== 'note') { $('#app').insertAdjacentHTML('beforeend', selBar()); document.querySelectorAll('#app .fab').forEach(f => f.remove()); }
 }
 
@@ -438,8 +476,10 @@ function homeBody() {
   }
   const tgs = allTags();
   const pins = sortNotes(S.notes.filter(n => n.pinned));
+  const [hc, ht] = dayScore(today()), remHoy = S.notes.filter(n => n.reminder && dkey(new Date(n.reminder)) === today()).length, npv = pvCount();
+  const tiles = `<div class="tiles"><button class="t1" onclick="navTab('pv')"><b>${npv}</b>para ver</button><button class="t2" onclick="navTab('rem')"><b>${remHoy}</b>recordatorio${remHoy === 1 ? '' : 's'} hoy</button><button class="t3" onclick="navTab('diario')"><b>${ht ? hc + '/' + ht : '—'}</b>ejercicios hoy</button></div>`;
   const upN = S.notes.filter(n => n.reminder && new Date(n.reminder) >= new Date()).length;
-  return (pins.length ? '<div class="sec">Fijadas</div>' + pins.map(n => card(n, { path: true })).join('') : '') +
+  return tiles + (pins.length ? '<div class="sec">Fijadas</div>' + pins.map(n => card(n, { path: true })).join('') : '') +
     `<div class="sec">Ver</div>
     <div class="row" onclick="go({v:'rem'})"><i class="ti ti-bell ic dan"></i><span class="nm">Recordatorios</span><span class="n">${upN} próximo${upN === 1 ? '' : 's'}</span></div>
     <div class="row" onclick="go({v:'links'})"><i class="ti ti-link ic" style="color:#378add"></i><span class="nm">Enlaces</span><span class="n">${S.links.length}</span></div>
@@ -498,8 +538,7 @@ function vDiario() {
       <div class="hn"><b>${esc(h.name)}</b><span>Meta ${fnum(e.g)} ${esc(h.unit || '')}${e.v ? ` · ${p}%` : ''}</span></div>
       <input class="hv" type="number" inputmode="numeric" min="0" placeholder="0" value="${e.v || ''}" aria-label="Cantidad de ${esc(h.name)}" onchange="habVal('${h.id}',this.value)"></div>
       <div class="hp"><i style="width:${p}%"></i></div></div>`; };
-  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Ejercicios</h1>
-    <button class="ib" onclick="go({v:'habits'})" aria-label="Editar ejercicios"><i class="ti ti-adjustments"></i></button></div>
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Ejercicios</h1></div>${segEj('diario')}
     <div class="dh"><button class="ib" onclick="S.day=addDays(S.day,-1);render()" aria-label="Día anterior"><i class="ti ti-chevron-left"></i></button>
       <div class="dt"><b>${dayTitle(k)}</b><span>${kDate(k).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
       <button class="ib" onclick="S.day=addDays(S.day,1);render()" aria-label="Día siguiente" style="${isT ? 'visibility:hidden' : ''}"><i class="ti ti-chevron-right"></i></button></div>
@@ -516,7 +555,7 @@ function habVal(hid, v) { const h = S.habits.find(x => x.id === hid), e = entry(
 function habTick(hid) { const h = S.habits.find(x => x.id === hid), e = entry(S.day, h); habSet(hid, { v: e.v, g: e.g, m: !isDone(e) }); }
 function vHabits() {
   const hs = [...S.habits].sort(habSort);
-  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Ejercicios y metas</h1></div>
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Ejercicios</h1></div>${segEj('habits')}
     <div class="crumb">Toca uno para cambiar su meta. Los días pasados conservan la meta que tenían.</div>
     ${hs.map(h => `<div class="row" onclick="habSheet('${h.id}')"><i class="ti ti-${h.active === false ? 'eye-off' : 'target-arrow'} ic"${h.active === false ? '' : ' style="color:var(--ok)"'}></i><span class="nm${h.active === false ? ' mut' : ''}">${esc(h.name)}</span><span class="n">${fnum(h.goal)} ${esc(h.unit || '')}</span></div>`).join('') || '<div class="empty">Todavía no hay ejercicios.</div>'}
     <div class="row acc" onclick="habSheet(null)"><i class="ti ti-plus ic"></i><span class="nm">Agregar ejercicio</span></div>`;
@@ -728,6 +767,134 @@ async function linkDel(id) {
   closeSheet();
   if (!(await confirmar('¿Borrar este enlace?', S.links.find(x => x.id === id).name, 'Borrar'))) return;
   try { await api('deleteLink', id); S.links = S.links.filter(x => x.id !== id); render(); } catch (e) { toast(errMsg(e), 3500); }
+}
+
+// ── barra inferior ──
+const TABS = [['home', 'home', 'Inicio'], ['pv', 'bookmark', 'Para ver'], ['diario', 'barbell', 'Ejercicios'], ['rem', 'bell', 'Recordatorios']];
+const TABOF = { home: 'home', pv: 'pv', diario: 'diario', prog: 'diario', habits: 'diario', rem: 'rem' };
+function bnav() {
+  const cur = TABOF[S.view.v], n = pvCount();
+  return `<nav class="bnav"><div>${TABS.map(([v, ic, t]) => `<button class="${cur === v ? 'on' : ''}" onclick="navTab('${v}')"${cur === v ? ' aria-current="page"' : ''}><i class="ti ti-${ic}"></i>${t}${v === 'pv' && n ? `<span class="bd">${n > 99 ? '99+' : n}</span>` : ''}</button>`).join('')}</div></nav>`;
+}
+// Cambiar de pestaña sin apilar pantallas: Inicio queda siempre como base para el botón Atrás.
+function navTab(v) {
+  if (S.view.v === v) return window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (v === 'diario') S.day = today();
+  const d = S.stack.length;
+  if (v === 'home') { if (d) history.go(-d); return; }
+  if (!d) return go({ v });
+  if (d > 1) { S.pendTab = v; history.go(-(d - 1)); return; }
+  S.view = { v }; S.stack = [{ v: 'home' }]; render(); window.scrollTo(0, 0);
+}
+
+// ── para ver: enlaces guardados para revisar después ──
+const PV = 'Para ver';
+function pvCat() { return S.cats.find(c => norm(c.name).trim() === norm(PV)); }
+function urlOf(n) { const m = String(n.text || '').match(/https?:\/\/[^\s<>"']+/i); return m ? m[0].replace(/[).,;]+$/, '') : ''; }
+function ytId(u) { const m = String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i); return m ? m[1] : ''; }
+function pvList(vistos) {
+  const c = pvCat(); if (!c) return [];
+  return S.all.filter(n => n.cat === c.id && !n.trashed && !!n.archived === !!vistos).sort((a, b) => String(b.created || b.updated).localeCompare(String(a.created || a.updated)));
+}
+function pvCount() { return pvList(false).length; }
+const SITES = [[/youtu/, 'brand-youtube', '#e24b4a', 'Video'], [/instagram/, 'brand-instagram', '#d4537e', 'Instagram'], [/tiktok/, 'brand-tiktok', '#5e5e5e', 'TikTok'], [/(^|\.)(twitter|x)\.com$/, 'brand-x', '#5e5e5e', 'Post'], [/facebook|fb\.watch/, 'brand-facebook', '#378add', 'Facebook'], [/linkedin/, 'brand-linkedin', '#185fa5', 'LinkedIn'], [/github/, 'brand-github', '#5e5e5e', 'GitHub'], [/reddit/, 'brand-reddit', '#d85a30', 'Reddit']];
+function siteOf(u) { const h = host(u); return SITES.find(x => x[0].test(h)) || [null, 'world', '#1d9e75', 'Página']; }
+function diasDesde(iso) { return Math.max(0, Math.floor((Date.now() - new Date(iso)) / 864e5)); }
+function hace(iso) { const d = diasDesde(iso); return d === 0 ? 'hoy' : d === 1 ? 'ayer' : 'hace ' + d + ' días'; }
+function pvThumb(u) {
+  const yt = ytId(u), x = siteOf(u), h = host(u);
+  return yt ? `<i class="ti ti-brand-youtube"></i><img src="https:\/\/i.ytimg.com/vi/${yt}/mqdefault.jpg" alt="" loading="lazy" style="position:absolute;inset:0" onerror="this.remove()">`
+    : `<i class="ti ti-${x[1]}"></i>${h ? `<img class="fi" src="https:\/\/www.google.com/s2/favicons?domain=${encodeURIComponent(h)}&sz=64" alt="" loading="lazy" onerror="this.remove()">` : ''}`;
+}
+function pvCard(n) {
+  const u = urlOf(n), x = siteOf(u), h = host(u).replace(/^www\./, ''), f = n.created || n.updated, old = !n.archived && diasDesde(f) > 14;
+  return `<div class="lk"><div class="th" style="background:${x[2]}22;color:${x[2]}" onclick="pvOpen('${n.id}')">${pvThumb(u)}</div>
+    <div class="bx" onclick="pvOpen('${n.id}')"><h4>${esc(n.title || h || 'Enlace')}</h4><div class="mt">${esc(h || x[3])} · <span class="${old ? 'old' : ''}">${hace(f)}</span></div></div>
+    <button class="ib sm" onclick="pvMenu('${n.id}')" aria-label="Más opciones"><i class="ti ti-dots-vertical"></i></button>
+    <button class="ib" onclick="pvSeen('${n.id}',${!n.archived})" aria-label="${n.archived ? 'Volver a Sin ver' : 'Marcar como visto'}"><i class="ti ti-${n.archived ? 'arrow-back-up' : 'circle-check'}"${n.archived ? '' : ' style="color:var(--ok)"'}></i></button></div>`;
+}
+function vPv() {
+  const nv = pvList(false), vs = pvList(true), lista = S.pvV ? vs : nv, viejos = nv.filter(n => diasDesde(n.created || n.updated) > 14).length;
+  return `<div class="top"><h1>Para ver</h1><button class="ib" onclick="pvAdd()" aria-label="Agregar enlace"><i class="ti ti-link-plus"></i></button></div>
+    <div class="seg"><button class="${S.pvV ? '' : 'on'}" onclick="S.pvV=false;render()">Sin ver · ${nv.length}</button><button class="${S.pvV ? 'on' : ''}" onclick="S.pvV=true;render()">Vistos · ${vs.length}</button></div>
+    ${!S.pvV && viejos ? `<div class="crumb" style="color:var(--warn)"><i class="ti ti-hourglass"></i> ${viejos} llevan más de 2 semanas esperando</div>` : ''}
+    ${lista.map(pvCard).join('') || `<div class="empty">${S.pvV ? 'Todavía no marcas enlaces como vistos.' : 'Nada pendiente.<br>Cuando veas un link interesante, toca <b>Compartir → Notes</b> y queda aquí.'}</div>`}`;
+}
+function pvOpen(id) { const n = S.all.find(x => x.id === id), u = n && urlOf(n); if (!u) return openNote(id); window.open(u, '_blank', 'noopener'); }
+async function pvSeen(id, v) { await masivo([id], { archived: v }); toast(v ? 'Marcado como visto' : 'De vuelta en Sin ver'); }
+function pvMenu(id) {
+  const n = S.all.find(x => x.id === id); if (!n) return;
+  sheet(`<h3>${esc(n.title || 'Enlace')}</h3>
+    <button class="btn wide" onclick="closeSheet();openNote('${id}')"><i class="ti ti-pencil"></i>Abrir como nota (agregar comentario)</button>
+    <button class="btn wide" onclick="closeSheet();S.sel=new Set(['${id}']);selMove()"><i class="ti ti-folder-symlink"></i>Mover a una categoría</button>
+    <button class="btn wide" onclick="closeSheet();pvCopy('${id}')"><i class="ti ti-copy"></i>Copiar enlace</button>
+    <button class="btn wide dan" onclick="closeSheet();pvDel('${id}')"><i class="ti ti-trash"></i>Borrar</button>`);
+}
+async function pvCopy(id) { const n = S.all.find(x => x.id === id); try { await navigator.clipboard.writeText(urlOf(n)); toast('Enlace copiado'); } catch (e) { toast('No se pudo copiar'); } }
+async function pvDel(id) { await masivo([id], { trashed: new Date().toISOString() }); toastDeshacer('Enlace a la papelera', [id], { trashed: null }); }
+function esSoloLink(text) { const t = String(text || ''); return /https?:\/\/\S+/i.test(t) && t.replace(/https?:\/\/\S+/gi, '').trim().length <= 280; }
+async function ensurePv() { let c = pvCat(); if (c) return c; c = await api('createCat', PV, null); S.cats.push(c); return c; }
+function pvShare(title, text) {
+  S.pvTmp = { title, text };
+  const u = (text.match(/https?:\/\/[^\s<>"']+/i) || [''])[0], x = siteOf(u), h = host(u).replace(/^www\./, '');
+  sheet(`<div class="sec" style="margin:0 2px 8px">Compartido${h ? ' desde ' + esc(h) : ''}</div>
+    <div class="lk" style="margin:0"><div class="th" style="background:${x[2]}22;color:${x[2]}">${pvThumb(u)}</div><div class="bx"><h4>${esc(title || h || 'Enlace')}</h4><div class="mt">${esc(h || x[3])}</div></div></div>
+    <label class="lbl" for="pvc">Comentario (opcional)</label><input id="pvc" class="inp" maxlength="200" placeholder="¿Por qué te interesó?" onkeydown="if(event.key==='Enter')pvGuardar()">
+    <div class="acts"><button class="btn" onclick="pvComoNota()"><i class="ti ti-notes"></i>Como nota</button><span style="flex:1"></span><button class="btn pri" onclick="pvGuardar()"><i class="ti ti-bookmark"></i>Guardar</button></div>
+    <p class="hint">Se guarda en <b>Para ver</b>. "Como nota" lo abre en el editor como antes.</p>`);
+}
+async function pvGuardar() {
+  const p = S.pvTmp; if (!p) return;
+  const com = (($('#pvc') || {}).value || '').trim(); closeSheet(); S.pvTmp = null;
+  try {
+    const c = await ensurePv(), now = new Date().toISOString();
+    const n = { id: uid(), title: p.title, text: (com ? com + '\n' : '') + p.text, items: [], photos: [], cat: c.id, pinned: false, reminder: null, created: now, updated: now };
+    upsert(n); Q.set(n.id, n); flush(); render(); toast('Guardado en Para ver');
+  } catch (e) { toast('No se pudo guardar: ' + errMsg(e), 4000); }
+}
+function pvComoNota() { const p = S.pvTmp; closeSheet(); S.pvTmp = null; if (!p) return; S.comoNota = true; try { fromShare(p.title, p.text, ''); } finally { S.comoNota = false; } }
+function pvAdd() {
+  sheet(`<h3>Agregar enlace</h3><label class="lbl" for="pvu">Dirección</label><input id="pvu" class="inp" type="url" inputmode="url" autocomplete="off" placeholder="https:\/\/…" onkeydown="if(event.key==='Enter')pvAddOk()">
+    <div class="acts"><button class="btn" onclick="pvPegar()"><i class="ti ti-clipboard"></i>Pegar</button><span style="flex:1"></span><button class="btn" onclick="closeSheet()">Cancelar</button><button class="btn pri" onclick="pvAddOk()">Siguiente</button></div>`);
+  setTimeout(() => { const i = $('#pvu'); if (i) i.focus(); }, 60);
+}
+async function pvPegar() { try { const t = await navigator.clipboard.readText(); if (t) $('#pvu').value = t.trim(); } catch (e) { toast('Mantén presionado el campo y elige Pegar'); } }
+function pvAddOk() {
+  const v = ($('#pvu').value || '').trim(); if (!/^https?:\/\/\S+/i.test(v)) return toast('Escribe una dirección que empiece con https://');
+  closeSheet(); setTimeout(() => pvShare('', v), 80);
+}
+
+// ── ejercicios: pestañas y progreso ──
+function segEj(cur) { return `<div class="seg">${[['diario', 'Hoy'], ['prog', 'Progreso'], ['habits', 'Metas']].map(([v, t]) => `<button class="${cur === v ? 'on' : ''}" onclick="segTo('${v}')">${t}</button>`).join('')}</div>`; }
+function segTo(v) { if (S.view.v === v) return; if (v === 'diario') S.day = today(); S.view = { v }; render(); window.scrollTo(0, 0); }
+function vProg() {
+  const t = today(), hs = [...S.habits].filter(h => h.active !== false).sort(habSort);
+  const now = kDate(t), y = now.getFullYear(), m = now.getMonth(), nd = new Date(y, m + 1, 0).getDate(), off = (new Date(y, m, 1).getDay() + 6) % 7;
+  let completos = 0, cells = '<span></span>'.repeat(off);
+  for (let d = 1; d <= nd; d++) {
+    const k = dkey(new Date(y, m, d)), [a, b] = dayScore(k), r = b ? a / b : 0, fut = k > t;
+    if (b && a === b) completos++;
+    const bg = fut || !r ? 'var(--bd)' : `color-mix(in srgb,var(--ok) ${Math.round(30 + r * 70)}%,var(--card))`;
+    cells += `<span style="background:${bg};${k === t ? 'outline:2px solid var(--ok);outline-offset:1px;' : ''}${!fut && r >= .7 ? 'color:var(--card);font-weight:600' : ''}">${d}</span>`;
+  }
+  let a30 = 0, b30 = 0; for (let i = 0; i < 30; i++) { const [a, b] = dayScore(addDays(t, -i)); a30 += a; b30 += b; }
+  const card = h => {
+    const ks = [...Array(30)].map((_, i) => addDays(t, i - 29)), es = ks.map(k => entry(k, h)), vals = es.map(e => e.v);
+    const g = Number(h.goal) || 0, mx = Math.max(1, g, ...vals), ok = es.filter(isDone).length;
+    const best = Object.keys(S.log).reduce((bb, k) => { const v = Number(((S.log[k] || {})[h.id] || {}).v) || 0; return v > bb.v ? { v, k } : bb; }, { v: 0, k: '' });
+    let racha = 0, i = isDone(es[29]) ? 29 : 28; for (; i >= 0 && isDone(es[i]); i--) racha++;
+    const gy = (60 - g / mx * 56).toFixed(1);
+    const bars = vals.map((v, j) => { const dn = isDone(es[j]), hh = v ? v / mx * 56 : dn ? 20 : 0; return hh ? `<rect x="${j * 10 + 1}" y="${(60 - hh).toFixed(1)}" width="8" height="${hh.toFixed(1)}" rx="2" fill="${dn ? 'var(--ok)' : 'var(--bd2)'}"/>` : `<rect x="${j * 10 + 1}" y="58" width="8" height="2" rx="1" fill="var(--bd)"/>`; }).join('');
+    return `<div class="pg"><div class="hd"><b>${esc(h.name)}</b><span>${ok} de 30 días</span></div>
+      <svg viewBox="0 0 300 62" preserveAspectRatio="none" role="img" aria-label="${esc(h.name)}: cumplido ${ok} de los últimos 30 días">${bars}${g ? `<line x1="0" x2="300" y1="${gy}" y2="${gy}" stroke="var(--warn)" stroke-dasharray="4 4" stroke-width="1.2"/>` : ''}</svg>
+      <div class="rc"><span><i class="ti ti-trophy"></i> Mejor: ${best.v ? fnum(best.v) + ' ' + esc(h.unit || '') + ' (' + kDate(best.k).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }) + ')' : '—'}</span><span><i class="ti ti-flame"></i> Racha: ${racha} día${racha === 1 ? '' : 's'}</span><span style="color:var(--warn)">- - meta</span></div></div>`;
+  };
+  return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Ejercicios</h1></div>${segEj('prog')}
+    ${hs.length ? `<div class="kp"><div><b>${streak()}</b>días de racha</div><div><b>${completos}</b>días completos este mes</div><div><b>${b30 ? Math.round(a30 / b30 * 100) : 0}%</b>últimos 30 días</div></div>
+    <div class="sec">${now.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' }).replace(/^./, c => c.toUpperCase())}</div>
+    <div class="hm">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span class="wd">${x}</span>`).join('')}${cells}</div>
+    <div class="sec">Últimos 30 días por ejercicio</div>${hs.map(card).join('')}`
+    : `<div class="empty">Agrega tus ejercicios en la pestaña Metas para ver aquí tu progreso.</div>`}`;
 }
 
 // ── estadísticas ──
@@ -1328,7 +1495,7 @@ function confirmar(title, text, ok) {
 }
 
 // ── inicio ──
-const VERSION = '2.2';
+const VERSION = '2.3';
 function vis() { S.notes = S.all.filter(n => !n.trashed && !n.archived); }
 function applyData(d) { S.cats = d.cats || []; S.all = d.notes || []; vis(); S.links = d.links || []; S.habits = d.habits || []; S.log = d.log || {}; }
 function openFromUrl() {
@@ -1392,6 +1559,7 @@ function fromShare(title, text, url, files) {
   }
   if (!title && files.length) title = files.length === 1 ? files[0].name.replace(/\.[a-z0-9]{1,5}$/i, '') : files.length + ' archivos compartidos';
   if (!text && !title && !files.length) return;
+  if (!files.length && !S.comoNota && esSoloLink(text)) { pvShare(title, text); return; }
   newNote();
   S.edit.title = title; S.edit.text = text;
   if (files.length) setTimeout(() => adjuntar(S.edit, files), 200);
@@ -1481,6 +1649,7 @@ window.addEventListener('popstate', e => {
   if ($('#ov') || S.sel) { closeSheet(); if (S.sel) { S.sel = null; keepScroll(render); } try { history.pushState({ d: S.stack.length }, ''); } catch (x) {} return; }
   const d = (e.state && e.state.d) || 0;
   while (S.stack.length > d) back();
+  if (S.pendTab) { const t = S.pendTab; S.pendTab = null; S.view = { v: t }; S.stack = [{ v: 'home' }]; render(); window.scrollTo(0, 0); }
 });
 init();
 </script>

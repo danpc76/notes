@@ -35,7 +35,6 @@ async function recibirCompartido(req) {
 
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
-  if (url.origin === location.origin && url.pathname.includes('/beta/')) return; // la versión de prueba no pasa por la caché
   if (req.method === 'POST' && url.origin === location.origin && url.pathname.endsWith('/compartir')) {
     e.respondWith(recibirCompartido(req).catch(() => Response.redirect('./?compartido=error', 303)));
     return;

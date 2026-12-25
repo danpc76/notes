@@ -12,7 +12,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== SHARE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('notes-') && k !== CACHE && k !== SHARE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 // Compartir desde otra app (menú Compartir de Android): llega un POST con texto y archivos.

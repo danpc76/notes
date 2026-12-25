@@ -198,11 +198,16 @@ a.row{color:inherit;text-decoration:none}
 .emin input{flex:1;min-width:0;height:48px;font-size:24px;border:1px solid var(--bd2);border-radius:10px;padding:0 12px;background:var(--card);color:var(--tx)}
 
 #app.hn{padding-bottom:150px}
-#app.hn .fab,#app.hn .voz{bottom:92px}
-.voz{position:fixed;right:96px;height:66px;padding:0 24px 0 20px;border-radius:33px;border:0;background:#33691e;color:#fff;font:inherit;font-size:1.1rem;font-weight:600;display:flex;align-items:center;gap:10px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;z-index:10;bottom:22px}
-.voz i{font-size:1.6rem}
-.vozb{width:100%;display:flex;align-items:center;gap:14px;text-align:left;border:0;border-radius:16px;background:#33691e;color:#fff;font:inherit;font-size:.92rem;padding:14px 16px;margin:10px 0;cursor:pointer}
-.vozb span{flex:1}.vozb b{display:block;font-size:1.15rem}.vozb i{font-size:1.9rem}.vozb i:last-child{font-size:1.4rem;opacity:.8}
+#app.hn .fab{bottom:92px}
+.nva>div{position:absolute;right:18px;bottom:22px;display:grid;justify-items:end;gap:14px}
+.nva.hn>div{bottom:92px}
+.nva button{border:0;background:none;font:inherit;cursor:pointer;padding:0;display:flex;align-items:center;gap:14px;animation:nva .18s ease-out both}
+.nva [data-n=voz]{animation-delay:.04s}
+.nva span{background:var(--card);color:var(--tx);font-size:1.15rem;font-weight:600;padding:12px 18px;border-radius:14px}
+.nva button i{width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.9rem;background:#33691e;color:#fff}
+.nva .cx{animation:none}.nva .cx i{background:var(--card);color:var(--tx);transform:rotate(45deg);font-size:2rem}
+@keyframes nva{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){.nva button{animation:none}}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-top:1px solid var(--bd);display:flex;justify-content:center;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
 .bnav div{display:flex;max-width:640px;width:100%}
 .bnav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;font-size:.72rem;color:var(--tx3);cursor:pointer;position:relative}
@@ -459,9 +464,6 @@ function card(n, o) {
       ${o.path ? `<span class="path">${esc(path(n.cat))}</span>` : ''}</div></div>`;
 }
 
-const VOZ_OP = window.__op || 'A';
-function notaVoz() { location.href = '../voces/?grabar=1'; }
-
 // ── inicio ──
 function vHome() {
   return `<div class="top"><h1>Notes</h1><button class="ib" onclick="reload()" aria-label="Actualizar"><i class="ti ti-refresh"></i></button><button class="ib" onclick="settings()" aria-label="Ajustes"><i class="ti ti-settings"></i></button></div>
@@ -469,7 +471,7 @@ function vHome() {
   <button class="ib sm" id="qx" onclick="clearQ()" style="${S.q ? '' : 'display:none'}" aria-label="Borrar búsqueda"><i class="ti ti-x"></i></button></div>
   <div class="chp sc" id="fch">${filtrosHtml()}</div>
   <div id="hb">${homeBody()}</div>
-  <button class="fab" onclick="newNote()" aria-label="Nueva nota"><i class="ti ti-plus"></i></button>${VOZ_OP === 'A' ? '<button class="voz" onclick="notaVoz()"><i class="ti ti-microphone"></i>Nota de voz</button>' : ''}`;
+  <button class="fab" onclick="menuNueva()" aria-label="Nueva nota"><i class="ti ti-plus"></i></button>`;
 }
 function onQ(v) { S.q = v; $('#hb').innerHTML = homeBody(); $('#qx').style.display = v ? '' : 'none'; }
 function clearQ() { S.q = ''; S.f = ''; render(); }
@@ -486,7 +488,7 @@ function homeBody() {
   const [hc, ht] = dayScore(today()), remHoy = S.notes.filter(n => n.reminder && dkey(new Date(n.reminder)) === today()).length, npv = pvCount();
   const tiles = `<div class="tiles"><button class="t1" onclick="navTab('pv')"><b>${npv}</b>para ver</button><button class="t2" onclick="navTab('rem')"><b>${remHoy}</b>recordatorio${remHoy === 1 ? '' : 's'} hoy</button><button class="t3" onclick="navTab('diario')"><b>${ht ? hc + '/' + ht : '—'}</b>ejercicios hoy</button></div>`;
   const upN = S.notes.filter(n => n.reminder && new Date(n.reminder) >= new Date()).length;
-  return tiles + (VOZ_OP === 'B' ? '<button class="vozb" onclick="notaVoz()"><i class="ti ti-microphone"></i><span><b>Nota de voz</b>Graba y recibe el resumen</span><i class="ti ti-chevron-right"></i></button>' : '') + (pins.length ? '<div class="sec">Fijadas</div>' + pins.map(n => card(n, { path: true })).join('') : '') +
+  return tiles + (pins.length ? '<div class="sec">Fijadas</div>' + pins.map(n => card(n, { path: true })).join('') : '') +
     `<div class="sec">Ver</div>
     <div class="row" onclick="go({v:'rem'})"><i class="ti ti-bell ic dan"></i><span class="nm">Recordatorios</span><span class="n">${upN} próximo${upN === 1 ? '' : 's'}</span></div>
     <div class="row" onclick="go({v:'links'})"><i class="ti ti-link ic" style="color:#378add"></i><span class="nm">Enlaces</span><span class="n">${S.links.length}</span></div>
@@ -608,7 +610,7 @@ function vCat() {
     ${norm(c.name).startsWith('personal') ? diarioRow() : ''}
     ${subs.length ? '<div class="sec">Subcategorías</div>' + subs.map(s => `<div class="row" onclick="go({v:'cat',id:'${s.id}'})">${fic(s.id)}<span class="nm">${esc(s.name)}</span><span class="n">${countDeep(s.id)}</span></div>`).join('') : ''}
     <div class="sec">${isTpl({ cat: c.id }) ? 'Plantillas · aparecen al crear una nota nueva' : 'Notas'}</div>${ns.length ? lista(ns) : '<div class="empty">Sin notas aquí todavía.<br>Toca + para crear una.</div>'}
-    <button class="fab" onclick="newNote('${c.id}')" aria-label="Nueva nota"><i class="ti ti-plus"></i></button>`;
+    <button class="fab" onclick="menuNueva('${c.id}')" aria-label="Nueva nota"><i class="ti ti-plus"></i></button>`;
 }
 function catMenu(id) {
   const c = cat(id);
@@ -727,7 +729,7 @@ function restaurarTodo() { masivo(S.all.filter(n => n.trashed).map(n => n.id), {
 function vAll() {
   return `<div class="top"><button class="ib" onclick="history.back()" aria-label="Volver"><i class="ti ti-arrow-left"></i></button><h1>Todas las notas</h1>${gridBtn()}</div>
     ${S.notes.length ? lista(sortNotes(S.notes.filter(n => !isTpl(n))), { path: true }) : '<div class="empty">Aún no tienes notas.</div>'}
-    <button class="fab" onclick="newNote()" aria-label="Nueva nota"><i class="ti ti-plus"></i></button>`;
+    <button class="fab" onclick="menuNueva()" aria-label="Nueva nota"><i class="ti ti-plus"></i></button>`;
 }
 
 // ── enlaces ──
@@ -1013,6 +1015,16 @@ async function selArch() {
 }
 
 // ── nota ──
+// Menú del botón +: usa el mismo contenedor que las hojas (#ov), así el botón Atrás también lo cierra.
+function menuNueva(catId) {
+  closeSheet();
+  const o = document.createElement('div'); o.id = 'ov'; o.className = 'ov nva' + ($('#app').classList.contains('hn') ? ' hn' : '');
+  o.innerHTML = `<div role="menu" aria-label="Crear nota"><button role="menuitem" data-n="voz"><span>Nota de voz</span><i class="ti ti-microphone"></i></button><button role="menuitem" data-n="texto"><span>Nota de texto</span><i class="ti ti-pencil"></i></button><button class="cx" aria-label="Cerrar"><i class="ti ti-plus"></i></button></div>`;
+  o.onclick = e => { const b = e.target.closest('[data-n]'); closeSheet(); if (b) b.dataset.n === 'voz' ? notaVoz() : newNote(catId); };
+  document.body.appendChild(o); o.querySelector('[data-n=texto]').focus({ preventScroll: true });
+}
+// La grabadora es la app Voces, publicada en el mismo sitio.
+function notaVoz() { flush(); location.href = '../voces/?grabar=1'; }
 function newNote(catId) {
   const c = (catId && cat(catId)) ? catId : (S.lastCat && cat(S.lastCat)) ? S.lastCat : (kids(null)[0] || {}).id;
   const now = new Date().toISOString();
@@ -1502,7 +1514,7 @@ function confirmar(title, text, ok) {
 }
 
 // ── inicio ──
-const VERSION = '2.3';
+const VERSION = '2.4';
 function vis() { S.notes = S.all.filter(n => !n.trashed && !n.archived); }
 function applyData(d) { S.cats = d.cats || []; S.all = d.notes || []; vis(); S.links = d.links || []; S.habits = d.habits || []; S.log = d.log || {}; }
 function openFromUrl() {

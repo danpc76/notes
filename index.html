@@ -199,6 +199,7 @@ a.row{color:inherit;text-decoration:none}
 
 #app.hn{padding-bottom:150px}
 #app.hn .fab{bottom:92px}
+.vzb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:color-mix(in srgb,#7cb342 24%,var(--card));color:inherit;border:0;border-radius:14px;padding:11px 14px;margin:6px 0 10px;font:inherit;font-weight:600;min-height:56px}.vzb span{flex:1}.vzb small{display:block;font-weight:400;font-size:.86em}.vzb i{font-size:24px;color:#558b2f}.vzb.no{font-weight:400;opacity:.75}
 .nva>div{position:absolute;right:18px;bottom:22px;display:grid;justify-items:end;gap:14px}
 .nva.hn>div{bottom:92px}
 .nva button{border:0;background:none;font:inherit;cursor:pointer;padding:0;display:flex;align-items:center;gap:14px;animation:nva .18s ease-out both}
@@ -276,7 +277,14 @@ async function api(fn, ...args) {
 let cacheT = null;
 function cacheLater() {
   clearTimeout(cacheT);
-  cacheT = setTimeout(() => { try { localStorage.setItem('nt_cache', JSON.stringify({ cats: S.cats, notes: S.all, links: S.links, habits: S.habits, log: S.log, at: Date.now() })); } catch (e) {} }, 800);
+  cacheT = setTimeout(cacheYa, 800);
+}
+function cacheYa() { clearTimeout(cacheT); try { localStorage.setItem('nt_cache', JSON.stringify({ cats: S.cats, notes: S.all, links: S.links, habits: S.habits, log: S.log, at: Date.now() })); } catch (e) {} }
+// Si la nota abierta venía de la copia local y en Drive hay una más nueva, se muestra la nueva (solo si no se ha tocado).
+function notaAlDia() {
+  const e = S.edit, n = e && S.all.find(x => x.id === e.id);
+  if (S.view.v !== 'note' || !n || busy || Q.has(e.id) || n.updated === e.updated) return;
+  S.edit = JSON.parse(JSON.stringify(n)); keepScroll(render); loadPhotos();
 }
 function errMsg(e) { return (e && e.message ? e.message : String(e)).replace(/^(Exception|Error):\s{0,9}/, ''); }
 
@@ -1020,11 +1028,22 @@ function menuNueva(catId) {
   closeSheet();
   const o = document.createElement('div'); o.id = 'ov'; o.className = 'ov nva' + ($('#app').classList.contains('hn') ? ' hn' : '');
   o.innerHTML = `<div role="menu" aria-label="Crear nota"><button role="menuitem" data-n="voz"><span>Nota de voz</span><i class="ti ti-microphone"></i></button><button role="menuitem" data-n="texto"><span>Nota de texto</span><i class="ti ti-pencil"></i></button><button class="cx" aria-label="Cerrar"><i class="ti ti-plus"></i></button></div>`;
-  o.onclick = e => { const b = e.target.closest('[data-n]'); closeSheet(); if (b) b.dataset.n === 'voz' ? notaVoz() : newNote(catId); };
+  o.onclick = e => { const b = e.target.closest('[data-n]'); closeSheet(); if (b) b.dataset.n === 'voz' ? notaVoz(catId) : newNote(catId); };
   document.body.appendChild(o); o.querySelector('[data-n=texto]').focus({ preventScroll: true });
 }
 // La grabadora es la app Voces, publicada en el mismo sitio.
-function notaVoz() { flush(); location.href = '../voces/?grabar=1'; }
+function notaVoz(catId) { const c = (catId && cat(catId)) ? catId : (S.lastCat && cat(S.lastCat)) ? S.lastCat : ''; irVoces('grabar=1&cat=' + encodeURIComponent(c)); }
+// Antes de salir se espera a que termine de guardarse lo escrito.
+async function irVoces(q) { flush(); for (let i = 0; i < 50 && (busy || Q.size) && !lastErr; i++) await new Promise(r => setTimeout(r, 100)); cacheYa(); location.href = '../voces/?' + q; }
+/* Las notas que copia Voces tienen id 'voz' + id del audio */
+const esVoz = n => /^voz[a-z0-9]{8,}$/.test(n.id);
+function vozHtml(n) {
+  if (!esVoz(n)) return '';
+  let d; try { d = JSON.parse(localStorage.getItem('vc_nt') || '{}')[n.id.slice(3)]; } catch (e) {}
+  if (d < 0) return '<div class="vzb no"><i class="ti ti-microphone-off"></i><span>El audio se eliminó de Voces</span></div>';
+  return `<button class="vzb" onclick="verVoz()"><i class="ti ti-player-play-filled"></i><span>Audio y transcripción<small>${d ? (d < 60 ? Math.round(d) + ' s' : Math.round(d / 60) + ' min') + ', se' : 'Se'} abre en Voces</small></span><i class="ti ti-chevron-right"></i></button>`;
+}
+function verVoz() { const id = S.edit.id; try { history.replaceState(history.state, '', '?nota=' + id); } catch (e) {} irVoces('nota=' + id.slice(3)); }
 function newNote(catId) {
   const c = (catId && cat(catId)) ? catId : (S.lastCat && cat(S.lastCat)) ? S.lastCat : (kids(null)[0] || {}).id;
   const now = new Date().toISOString();
@@ -1048,6 +1067,7 @@ function vNote() {
     ${n.trashed ? `<div class="remrow past" onclick="S.edit.trashed=null;upsert(Object.assign({},S.edit));changed();render();toast('Nota restaurada')"><i class="ti ti-restore"></i><div>Esta nota está en la papelera<div class="sub">Toca aquí para restaurarla</div></div></div>` : ''}
     <button class="catsel" onclick="pickCat()"><i id="cfi" class="ti ti-folder" style="${catColor(n.cat) ? 'color:' + catColor(n.cat) : ''}"></i><span id="cpath">${esc(path(n.cat))}</span><i class="ti ti-chevron-down"></i></button>${tplHtml()}
     <input id="ti" class="tin" placeholder="Título" value="${esc(n.title)}" oninput="S.edit.title=this.value;changed()">
+    ${vozHtml(n)}
     <textarea id="tx" class="txa" rows="1" placeholder="Escribe aquí…" oninput="S.edit.text=this.value;grow(this);changed()">${esc(n.text)}</textarea>
     <div id="items">${itemsHtml()}</div>
     <div id="ph" class="phs">${photosHtml()}</div>
@@ -1514,7 +1534,7 @@ function confirmar(title, text, ok) {
 }
 
 // ── inicio ──
-const VERSION = '2.4';
+const VERSION = '2.5';
 function vis() { S.notes = S.all.filter(n => !n.trashed && !n.archived); }
 function applyData(d) { S.cats = d.cats || []; S.all = d.notes || []; vis(); S.links = d.links || []; S.habits = d.habits || []; S.log = d.log || {}; }
 function openFromUrl() {
@@ -1600,7 +1620,7 @@ function init() {
   else $('#app').innerHTML = '<div class="load"><i class="ti ti-loader-2 spin"></i> Cargando notas…</div>';
   loadAll().then(d => {
     applyData(d);
-    if (S.view.v !== 'note') render();
+    if (S.view.v !== 'note') render(); else notaAlDia();
     if (!cached) openFromUrl();
   }).catch(e => {
     if (cached && cached.cats) return toast('Sin conexión: estás viendo la última copia guardada', 4500);
@@ -1663,6 +1683,8 @@ async function disconnect() {
 }
 if ('serviceWorker' in navigator && !window.__mockApi) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 try { history.replaceState({ d: 0 }, ''); } catch (e) {}
+// Al volver de Voces, Chrome puede mostrar la página tal como quedó: se piden las notas otra vez.
+window.addEventListener('pageshow', e => { if (e.persisted && S.view.v !== 'setup' && !Q.size) { try { history.replaceState(history.state, '', location.pathname); } catch (x) {} loadAll().then(d => { if (Q.size) return; applyData(d); if (S.view.v !== 'note') keepScroll(render); else notaAlDia(); }).catch(() => {}); } });
 window.addEventListener('popstate', e => {
   // Atrás con una hoja abierta o en modo selección: se cierra eso y no se cambia de pantalla.
   if ($('#ov') || S.sel) { closeSheet(); if (S.sel) { S.sel = null; keepScroll(render); } try { history.pushState({ d: S.stack.length }, ''); } catch (x) {} return; }

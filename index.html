@@ -199,6 +199,7 @@ a.row{color:inherit;text-decoration:none}
 
 #app.hn{padding-bottom:150px}
 #app.hn .fab{bottom:92px}
+.vzi{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#33691e;color:#fff;font-size:17px;margin-top:-2px}.vzt{color:#33691e;font-weight:600}@media (prefers-color-scheme:dark){.vzt{color:#aed581}}
 .vzb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:color-mix(in srgb,#7cb342 24%,var(--card));color:inherit;border:0;border-radius:14px;padding:11px 14px;margin:6px 0 10px;font:inherit;font-weight:600;min-height:56px}.vzb span{flex:1}.vzb small{display:block;font-weight:400;font-size:.86em}.vzb i{font-size:24px;color:#558b2f}.vzb.no{font-weight:400;opacity:.75}
 .nva>div{position:absolute;right:18px;bottom:22px;display:grid;justify-items:end;gap:14px}
 .nva.hn>div{bottom:92px}
@@ -463,9 +464,10 @@ function card(n, o) {
   const sel = S.sel && S.sel.has(n.id), tg = tagsOf(n).slice(0, 3);
   const est = k ? (S.grid ? `background:color-mix(in srgb,${k} 13%,var(--card));border-color:color-mix(in srgb,${k} 35%,var(--bd))` : `box-shadow:inset 4px 0 0 ${k}`) : '';
   return `<div class="card${n.pinned ? ' pin' : ''}${sel ? ' selc' : ''}"${est ? ` style="${est}"` : ''} onclick="cardTap('${n.id}')" oncontextmenu="event.preventDefault();selStart('${n.id}')">
-    <div class="ch">${S.sel ? `<i class="ti ti-${sel ? 'square-check' : 'square'} ckb"></i>` : ''}<h4>${n.title ? hl(n.title, ts) : '<span class="mut">Sin título</span>'}</h4>${n.pinned ? '<i class="ti ti-pin pinic"></i>' : ''}</div>
+    <div class="ch">${S.sel ? `<i class="ti ti-${sel ? 'square-check' : 'square'} ckb"></i>` : ''}${vozIc(n)}<h4>${n.title ? hl(n.title, ts) : '<span class="mut">Sin título</span>'}</h4>${n.pinned ? '<i class="ti ti-pin pinic"></i>' : ''}</div>
     ${s ? `<p>${hl(s, ts)}</p>` : ''}
     <div class="meta"><span>${fmtDate(n.updated)}</span>
+      ${esVoz(n) ? `<span class="vzt">Nota de voz${vozDur(n)}</span>` : ''}
       ${r ? `<span class="${past ? 'dan' : 'rem'}"><i class="ti ti-bell"></i> ${fmtRem(r)}</span>` : ''}
       ${ph ? `<span><i class="ti ti-photo"></i> ${ph}</span>` : ''}
       ${tg.map(t => `<span class="tgc">#${esc(t)}</span>`).join('')}
@@ -716,7 +718,7 @@ function vTrash() {
 }
 function trashCard(n) {
   const d = Math.max(0, 30 - Math.floor((Date.now() - new Date(n.trashed)) / 864e5));
-  return `<div class="card" onclick="trashSheet('${n.id}')"><div class="ch"><h4>${n.title ? esc(n.title) : '<span class="mut">Sin título</span>'}</h4><span class="badge">${d} día${d === 1 ? '' : 's'}</span></div>
+  return `<div class="card" onclick="trashSheet('${n.id}')"><div class="ch">${vozIc(n)}<h4>${n.title ? esc(n.title) : '<span class="mut">Sin título</span>'}</h4><span class="badge">${d} día${d === 1 ? '' : 's'}</span></div>
     ${snippet(n) ? `<p>${esc(snippet(n))}</p>` : ''}<div class="meta"><span>Borrada ${fmtDate(n.trashed)}</span><span class="path">${esc(path(n.cat))}</span></div></div>`;
 }
 function trashSheet(id) {
@@ -1037,6 +1039,9 @@ function notaVoz(catId) { const c = (catId && cat(catId)) ? catId : (S.lastCat &
 async function irVoces(q) { flush(); for (let i = 0; i < 50 && (busy || Q.size) && !lastErr; i++) await new Promise(r => setTimeout(r, 100)); cacheYa(); location.href = '../voces/?' + q; }
 /* Las notas que copia Voces tienen id 'voz' + id del audio */
 const esVoz = n => /^voz[a-z0-9]{8,}$/.test(n.id);
+const vozSeg = n => { try { return Number(JSON.parse(localStorage.getItem('vc_nt') || '{}')[n.id.slice(3)]) || 0; } catch (e) { return 0; } };
+const vozDur = n => { const d = vozSeg(n); return d > 0 ? ', ' + (d < 60 ? Math.round(d) + ' s' : Math.round(d / 60) + ' min') : ''; };
+const vozIc = n => esVoz(n) ? '<i class="ti ti-microphone vzi" aria-hidden="true"></i>' : '';
 function vozHtml(n) {
   if (!esVoz(n)) return '';
   let d; try { d = JSON.parse(localStorage.getItem('vc_nt') || '{}')[n.id.slice(3)]; } catch (e) {}
@@ -1534,7 +1539,7 @@ function confirmar(title, text, ok) {
 }
 
 // ── inicio ──
-const VERSION = '2.5';
+const VERSION = '2.6';
 function vis() { S.notes = S.all.filter(n => !n.trashed && !n.archived); }
 function applyData(d) { S.cats = d.cats || []; S.all = d.notes || []; vis(); S.links = d.links || []; S.habits = d.habits || []; S.log = d.log || {}; }
 function openFromUrl() {
